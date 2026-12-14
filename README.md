@@ -251,9 +251,16 @@ The project's own code is distributed under the MIT license
 
 ## Citation
 
-If you use this software in academic work, please cite the paper that
-describes it.
+The solver and the guidance models are described in the paper *NLS:
+Native Local Search for Asymmetric Routing via Learned Guidance*,
+accepted at AAAI 2027. If you use this software in academic work,
+please cite it:
 
-```
-[PLACEHOLDER -- the reference of the paper will be added here by the authors]
+```bibtex
+@inproceedings{zhou2027nls,
+  title     = {{NLS}: Native Local Search for Asymmetric Routing via Learned Guidance},
+  author    = {Zhou, Lejun and Ju, Yi and Moura, Scott},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
 ```
