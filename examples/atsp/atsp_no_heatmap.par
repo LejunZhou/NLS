@@ -1,0 +1,4 @@
+PROBLEM_FILE = atsp.atsp
+MAX_TRIALS = 100
+SEED = 1
+TOUR_FILE = atsp_no_heatmap.tour

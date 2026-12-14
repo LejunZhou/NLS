@@ -1,0 +1,33 @@
+NAME : pdcap5_load
+COMMENT : Two pairs with loads of 2 units, capacity 3: a vehicle cannot
+COMMENT : carry both loads at once. The cheapest tour that respects the
+COMMENT : pairs picks up both loads before the first delivery (load 4).
+COMMENT : Optimum: one route per pair, cost 30.
+TYPE : ACVRP
+DIMENSION : 5
+CAPACITY : 3
+VEHICLES : 2
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+9999 3 5 4 40
+40 9999 8 4 5
+4 5 9999 38 4
+6 38 3 9999 8
+3 40 42 5 9999
+DEMAND_SECTION
+1 0
+2 2
+3 -2
+4 2
+5 -2
+DEPOT_SECTION
+1
+-1
+PICKUP_AND_DELIVERY_SECTION
+1 0 0 0 0 0 0
+2 0 0 0 0 0 3
+3 0 0 0 0 2 0
+4 0 0 0 0 0 5
+5 0 0 0 0 4 0
+EOF

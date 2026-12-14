@@ -1,0 +1,16 @@
+# Build products of the solver (make / mingw32-make in solver/)
+/solver/build/
+/solver/nls
+/solver/nls.exe
+
+# Tours written by running the examples in place
+/examples/*/*.tour
+
+# Files made by the quick start of the README
+/guidance/heatmaps/
+/examples/*/*_learned.par
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

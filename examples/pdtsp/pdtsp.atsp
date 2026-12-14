@@ -1,0 +1,32 @@
+NAME : pdtsp
+COMMENT : Depot 1 and 5 pickup-and-delivery pairs:
+COMMENT : 2 before 5, 3 before 8, 6 before 10, 7 before 11, 9 before 4.
+TYPE : ATSP
+DIMENSION : 11
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+  0  73  31  88  30  75  81  63  54  44  86
+ 69   0  86 104  85  26  73  67  42  63  83
+ 50 109   0  81   9  82  75  68  55  53  86
+ 84 104  58   0  58  85  39  37  62  47  31
+ 41 100   1  73   0  81  67  59  54  44  77
+ 94  49  82 108  90   0  58  67  28  73  77
+ 93  89  68  54  68  50   0  29  35  52  19
+ 64  72  50  42  49  49  19   0  25  23  24
+ 75  66  56  86  64  29  44  44   0  46  62
+ 43  65  33  50  32  52  39  20  24   0  43
+ 89  90  70  38  69  60  10  25  44  48   0
+PICKUP_AND_DELIVERY_SECTION
+1 0 0 0 0 0 0
+2 0 0 0 0 0 5
+3 0 0 0 0 0 8
+4 0 0 0 0 9 0
+5 0 0 0 0 2 0
+6 0 0 0 0 0 10
+7 0 0 0 0 0 11
+8 0 0 0 0 3 0
+9 0 0 0 0 0 4
+10 0 0 0 0 6 0
+11 0 0 0 0 7 0
+EOF

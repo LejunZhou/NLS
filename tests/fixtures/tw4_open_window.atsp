@@ -1,0 +1,22 @@
+NAME : tw4_open_window
+COMMENT : A latest time of exactly 1000000 means "no deadline". The cheap
+COMMENT : tour 1 2 3 4 waits at node 2 until time 2000000 and reaches
+COMMENT : node 3 at time 2000001. That is allowed, because the window of
+COMMENT : node 3 is open. Read as a deadline, the value would make this
+COMMENT : tour late, and the best tour would cost 151.
+COMMENT : Optimum: tour 1 2 3 4, cost 4.
+TYPE : TSPTW
+DIMENSION : 4
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+ 0  1 50 50
+50  0  1 50
+50 50  0  1
+ 1 50 50  0
+TIME_WINDOW_SECTION
+1 0 5000000
+2 2000000 3000000
+3 0 1000000
+4 0 5000000
+EOF

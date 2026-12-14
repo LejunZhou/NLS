@@ -1,0 +1,22 @@
+NAME : pd5_interleaved
+COMMENT : Two pairs (2 before 3, 4 before 5). In the optimum both loads
+COMMENT : are on board at the same time: pickup, pickup, delivery, delivery.
+COMMENT : The cheapest tour without the pairs (cost 89) violates both.
+COMMENT : Optimum: tour 1 2 4 3 5, cost 104.
+TYPE : ATSP
+DIMENSION : 5
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+9999 21 38 32 3
+26 9999 37 27 39
+31 16 9999 34 11
+33 37 22 9999 19
+23 22 24 22 9999
+PICKUP_AND_DELIVERY_SECTION
+1 0 0 0 0 0 0
+2 0 0 0 0 0 3
+3 0 0 0 0 2 0
+4 0 0 0 0 0 5
+5 0 0 0 0 4 0
+EOF

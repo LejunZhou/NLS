@@ -1,0 +1,26 @@
+NAME : tw5_depot3
+COMMENT : One vehicle whose depot is node 3 (DEPOT_SECTION). The clock
+COMMENT : starts at node 3 at time 5, and the tour file starts with node 3.
+COMMENT : With the clock started at node 1 instead, no tour would be on
+COMMENT : time. Without the windows the optimum would cost 48.
+COMMENT : Optimum: tour 3 5 2 1 4, cost 54.
+TYPE : TSPTW
+DIMENSION : 5
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+ 0 17 13  5 19
+10  0 16  5  9
+14 12  0  6  7
+21 23 21  0 14
+ 7 11  7 12  0
+TIME_WINDOW_SECTION
+1 7 40
+2 30 43
+3 5 200
+4 28 53
+5 5 36
+DEPOT_SECTION
+3
+-1
+EOF

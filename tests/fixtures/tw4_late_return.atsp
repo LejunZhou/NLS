@@ -1,0 +1,20 @@
+NAME : tw4_late_return
+COMMENT : tw4_reverse with a depot that closes at time 41. The best tour,
+COMMENT : 1 4 3 2, is back at time 42, so no tour meets all windows.
+COMMENT : Optimum: penalty 1 (one late arrival, at the depot), cost 36.
+TYPE : TSPTW
+DIMENSION : 4
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+SERVICE_TIME : 2
+EDGE_WEIGHT_SECTION
+  0   1  50   9
+  9   0   1  50
+ 50   9   0   1
+  1  50   9   0
+TIME_WINDOW_SECTION
+1 0 41
+2 20 100
+3 0 100
+4 0 10
+EOF

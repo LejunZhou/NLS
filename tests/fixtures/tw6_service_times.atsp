@@ -1,0 +1,31 @@
+NAME : tw6_service_times
+COMMENT : Time windows and a service time for every node, given in
+COMMENT : SERVICE_TIME_SECTION. Without the service times the tour
+COMMENT : 1 2 5 3 4 6 (cost 50) would be on time; with them it is late.
+COMMENT : Optimum: tour 1 4 2 6 5 3, cost 60.
+TYPE : TSPTW
+DIMENSION : 6
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+ 0 10  7 13 11  4
+17  0 18 20 15 15
+15 10  0  6 11 15
+13  4  9  0  5  9
+17  8  6 12  0 21
+ 4  6  3  9  7  0
+TIME_WINDOW_SECTION
+1 0 400
+2 2 26
+3 27 82
+4 6 37
+5 19 56
+6 12 65
+SERVICE_TIME_SECTION
+1 0
+2 8
+3 1
+4 5
+5 9
+6 0
+EOF

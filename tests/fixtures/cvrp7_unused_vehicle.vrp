@@ -1,0 +1,32 @@
+NAME : cvrp7_unused_vehicle
+COMMENT : Three vehicles of capacity 13 for a total demand of 24. Two
+COMMENT : routes are enough, and the best plan with three routes costs
+COMMENT : 120: one vehicle stays at the depot. In the tour file its depot
+COMMENT : copy stands next to another depot node.
+COMMENT : Optimum: routes 1 4 2 6 1 and 1 5 3 7 1, cost 111.
+TYPE : ACVRP
+DIMENSION : 7
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+CAPACITY : 13
+VEHICLES : 3
+EDGE_WEIGHT_SECTION
+ 0 12 34  8 18 22 13
+15  0 26 23 33 10 15
+18 30  0 26 22 13 18
+33 22 31  0 27 29 19
+14 10 16 14  0 19 19
+ 5 17 16 13 23  0  5
+14 26 29 22 25 13  0
+DEMAND_SECTION
+1 0
+2 5
+3 5
+4 1
+5 4
+6 5
+7 4
+DEPOT_SECTION
+1
+-1
+EOF

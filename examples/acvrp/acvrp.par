@@ -1,0 +1,5 @@
+PROBLEM_FILE = acvrp.vrp
+HEATMAP_FILE = acvrp.heat
+MAX_TRIALS = 100
+SEED = 1
+TOUR_FILE = acvrp.tour

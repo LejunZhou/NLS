@@ -1,0 +1,33 @@
+NAME : cvrptw5_joint
+COMMENT : Capacity and windows bind together. Capacity 4 forbids nodes 2
+COMMENT : and 4 (demand 3 each) on one route; the deadline 12 of node 3
+COMMENT : forbids the cheap order 2 3 (arrival at time 13).
+COMMENT : Optimum: routes 1 3 2 1 and 1 4 5 1, cost 78.
+TYPE : ACVRP
+DIMENSION : 5
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+CAPACITY : 4
+VEHICLES : 2
+EDGE_WEIGHT_SECTION
+9999 8 10 9 20
+9 9999 5 26 21
+10 26 9999 27 32
+11 27 28 9999 3
+21 32 33 4 9999
+DEMAND_SECTION
+1 0
+2 3
+3 1
+4 3
+5 1
+DEPOT_SECTION
+1
+-1
+TIME_WINDOW_SECTION
+1 0 100000
+2 0 100000
+3 0 12
+4 0 100000
+5 0 100000
+EOF

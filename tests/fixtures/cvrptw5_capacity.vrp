@@ -1,0 +1,32 @@
+NAME : cvrptw5_capacity
+COMMENT : Two vehicles of capacity 4, four customers of demand 2: each
+COMMENT : vehicle serves two customers. The windows do not bind.
+COMMENT : Optimum: routes 1 2 3 1 and 1 4 5 1, cost 86.
+TYPE : ACVRP
+DIMENSION : 5
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+CAPACITY : 4
+VEHICLES : 2
+EDGE_WEIGHT_SECTION
+9999 10 20 15 25
+12 9999 8 30 40
+22 9 9999 35 45
+18 28 33 9999 7
+24 38 42 6 9999
+DEMAND_SECTION
+1 0
+2 2
+3 2
+4 2
+5 2
+DEPOT_SECTION
+1
+-1
+TIME_WINDOW_SECTION
+1 0 100000
+2 0 100000
+3 0 100000
+4 0 100000
+5 0 100000
+EOF

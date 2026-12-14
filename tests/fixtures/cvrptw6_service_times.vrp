@@ -1,0 +1,45 @@
+NAME : cvrptw6_service_times
+COMMENT : Two vehicles with capacity, time windows and service times.
+COMMENT : SERVICE_TIME_SECTION has one line more than the problem has
+COMMENT : nodes: the last line is for the depot copy, node 7. Without the
+COMMENT : service times the optimum would cost 71, without the capacity 68.
+COMMENT : Optimum: routes 1 3 4 5 1 and 1 6 2 1, cost 78.
+TYPE : ACVRP
+DIMENSION : 6
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+CAPACITY : 6
+VEHICLES : 2
+EDGE_WEIGHT_SECTION
+ 0  5  7 15 17  4
+13  0  3 12 12 10
+10  5  0 17 17  7
+20 17 20  0 15 13
+18  7 10 19  0 17
+ 7  4  7 16 16  0
+DEMAND_SECTION
+1 0
+2 4
+3 2
+4 1
+5 2
+6 1
+DEPOT_SECTION
+1
+-1
+TIME_WINDOW_SECTION
+1 0 113
+2 14 64
+3 1 17
+4 20 69
+5 21 51
+6 15 46
+SERVICE_TIME_SECTION
+1 0
+2 1
+3 3
+4 6
+5 2
+6 7
+7 0
+EOF

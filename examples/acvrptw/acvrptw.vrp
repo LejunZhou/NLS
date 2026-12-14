@@ -1,0 +1,56 @@
+NAME : acvrptw
+COMMENT : Depot 1 and 12 customers, 3 vehicles of capacity 28, time windows,
+COMMENT : service time 4 at every customer.
+TYPE : ACVRP
+DIMENSION : 13
+CAPACITY : 28
+VEHICLES : 3
+SERVICE_TIME : 4
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+  0  30  58  39  65  69  68  61  54  46  49  10  32
+ 29   0  87  65  92  96  88  89  44  54  30  25  20
+ 68  97   0  45  38  37  65   5 112  76 114  64  92
+ 38  65  35   0  27  35  36  37  70  41  76  47  70
+ 66  94  30  29   0  27  35  30  96  62 105  73  96
+ 57  85  16  24  14   0  46  17  87  65  90  64  87
+ 74  95  62  43  40  63   0  63  83  40  98  78 103
+ 69  98   3  45  37  36  65   0 113  78 115  66  93
+ 47  38  95  63  88  92  69  98   0  29  22  52  58
+ 55  65  76  51  70  86  44  80  46   0  63  56  78
+ 39  21  95  66  93  91  82  97  19  43   0  40  41
+ 18  35  63  56  80  84  80  66  68  54  59   0  30
+ 34  23  85  72  97 100  99  87  67  70  53  23   0
+DEMAND_SECTION
+1 0
+2 8
+3 5
+4 4
+5 2
+6 7
+7 7
+8 8
+9 7
+10 2
+11 3
+12 3
+13 7
+DEPOT_SECTION
+1
+-1
+TIME_WINDOW_SECTION
+1 0 400
+2 0 69
+3 91 230
+4 0 144
+5 147 276
+6 86 190
+7 142 292
+8 10 114
+9 67 228
+10 60 203
+11 99 251
+12 0 87
+13 250 398
+EOF

@@ -1,0 +1,19 @@
+NAME : tw3_depot_deadline
+COMMENT : Tour 1 2 3 (cost 9) is on time at both customers (it waits at
+COMMENT : node 2 until time 50) but is back at the depot at time 58, after
+COMMENT : the depot has closed at 55. Tour 1 3 2 is back at time 51.
+COMMENT : Optimum: tour 1 3 2, cost 41. A check that ignores the return to
+COMMENT : the depot would accept the tour of cost 9.
+TYPE : TSPTW
+DIMENSION : 3
+EDGE_WEIGHT_TYPE : EXPLICIT
+EDGE_WEIGHT_FORMAT : FULL_MATRIX
+EDGE_WEIGHT_SECTION
+  0   1  20
+  1   0   4
+  4  20   0
+TIME_WINDOW_SECTION
+1 0 55
+2 50 100
+3 0 100
+EOF
