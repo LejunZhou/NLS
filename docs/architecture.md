@@ -617,9 +617,9 @@ run with fewer trials stays the beginning of a run with more trials.
    (`ChooseInitialTour`).
 6. Teach `tests/verify_tour.py` and `tests/certify.py` the constraint and add
    small fixtures with certified optima
-   ([../tests/README.md](../tests/README.md)); if a model is to be trained for
+   ([tests.md](tests.md)); if a model is to be trained for
    the class, add its node or arc features to the guidance package
-   ([../guidance/README.md](../guidance/README.md)).
+   ([guidance.md](guidance.md)).
 
 **A new move** needs three things: an enumeration that takes every added arc
 but the last from a candidate list, a test that the result is one tour, and a

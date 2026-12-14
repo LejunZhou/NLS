@@ -211,8 +211,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                "PICKUP_AND_DELIVERY_SECTION (pdtsp). A heatmap has one row and "
                "one column per node of the search: the nodes of the problem "
                "file followed by one depot copy per additional vehicle. The "
-               "scores depend on the batch, the seed and the device (see the "
-               "README); any choice gives a valid heatmap.")
+               "scores depend on the batch, the seed and the device (see "
+               "docs/guidance.md); any choice gives a valid heatmap.")
     parser.add_argument(
         "problems", nargs="+", metavar="PROBLEM",
         help="a problem file, or a folder: all files in it that end in "

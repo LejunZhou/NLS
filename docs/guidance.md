@@ -1,22 +1,15 @@
 # Guidance models
 
-This folder holds the learned part of NLS: a graph network that reads a
-routing problem and gives every arc a score, the higher the more likely
-the arc belongs to a good tour. The scores are written to a heatmap
-file, from which the solver builds its candidate lists.
+The folder `guidance/` holds the learned part of NLS: a graph network that reads a routing problem and gives every arc a score, the higher the more likely the arc belongs to a good tour. The scores are written to a heatmap file, from which the solver builds its candidate lists.
 
 The package `nls_guidance` does three things:
 
-1. `python -m nls_guidance.export` writes the heatmap file of a problem
-   file with one of the five pretrained models (or with a model of your
-   own);
-2. `python -m nls_guidance.dataset` builds a training dataset from
-   problem files and tours;
+1. `python -m nls_guidance.export` writes the heatmap file of a problem file with one of the five pretrained models (or with a model of your own);
+2. `python -m nls_guidance.dataset` builds a training dataset from problem files and tours;
 3. `python -m nls_guidance.train` trains a model on such a dataset.
 
 ```
 guidance/
-  README.md
   requirements.txt
   checkpoints/          the pretrained models: atsp.pt, acvrp.pt, atsptw.pt,
                         acvrptw.pt, pdtsp.pt, and their MD5SUMS
@@ -40,7 +33,7 @@ pip install -r requirements.txt
 
 A GPU is optional for export and strongly recommended for training.
 There is no installation step for the package itself: run the commands
-below from this folder, or add this folder to `PYTHONPATH`. Where
+below from `guidance/`, or add that folder to `PYTHONPATH`. Where
 Python 3 is installed under the name `python3`, type `python3` in the
 commands.
 
@@ -48,10 +41,7 @@ The package was tested with Python 3.12 and PyTorch 2.7 (CUDA 11.8) /
 NumPy 1.26, and with PyTorch 2.11 (CPU) / NumPy 2.2.
 
 ## The pretrained models
-
-One model per problem class. The class of a problem is inferred from
-the sections of its problem file (see
-[docs/file-formats.md](../docs/file-formats.md)):
+One model per problem class. The class of a problem is inferred from the sections of its problem file (see [file-formats.md](file-formats.md)):
 
 | Class | Problem file has | Checkpoint |
 |---|---|---|
@@ -61,15 +51,7 @@ the sections of its problem file (see
 | `acvrptw` | `CAPACITY`, `DEMAND_SECTION`, `TIME_WINDOW_SECTION` | `checkpoints/acvrptw.pt` |
 | `pdtsp` | `PICKUP_AND_DELIVERY_SECTION` (one vehicle) | `checkpoints/pdtsp.pt` |
 
-Other combinations (pickup and delivery with a capacity, with time
-windows or with several vehicles) have no model; the export command
-says so and stops. Service times are read but are not an input of any
-model.
-
-All five models have the same architecture: a residual gated graph
-convolution on the complete directed graph, 10 layers of width 128, one
-output per arc, about 720,000 parameters. They differ in their inputs
-(next section) and in their training data:
+All five models have the same architecture: a residual gated graph convolution on the complete directed graph, 10 layers of width 128, one output per arc, about 720,000 parameters. They differ in their inputs (next section) and in their training data:
 
 | Class | Training instances | Nodes N | Tours per instance | Epochs |
 |---|---|---|---|---|
@@ -349,7 +331,7 @@ same environment.
 
 ### How the heatmaps of the paper's experiments were made
 
-All of them with the pretrained checkpoints of this folder, instances
+All of them with the pretrained checkpoints of `guidance/checkpoints/`, instances
 in the order of their numbers (0, 1, 2, ...), on a GeForce RTX 4060
 with PyTorch 2.7.0 (CUDA 11.8) and NumPy 1.26.4.
 

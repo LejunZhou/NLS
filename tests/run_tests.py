@@ -193,8 +193,7 @@ NEGATIVE_PARAMETERS = [
 ]
 
 # Example folder, parameter file, problem file, tour file, cost of the
-# tour that the run must find. The README of each example quotes the
-# same cost.
+# tour that the run must find. docs/examples.md quotes the same cost.
 EXAMPLES = [
     ("atsp", "atsp.par", "atsp.atsp", "atsp.tour", 375),
     ("atsp", "atsp_no_heatmap.par", "atsp.atsp", "atsp_no_heatmap.tour", 375),
@@ -527,7 +526,7 @@ def check_negative(suite):
 
 
 def check_examples(suite):
-    """Every example must give the result that its README documents."""
+    """Every example must give the result that docs/examples.md documents."""
     work = os.path.join(suite.work, "examples")
     shutil.copytree(EXAMPLES_DIR, work)
     for folder, parameters, problem, tour_file, cost in EXAMPLES:
@@ -552,8 +551,9 @@ def check_examples(suite):
                     not errors and result.feasible and result.cost == cost,
                     "; ".join(errors) or "penalty %d, cost %d"
                     % (result.penalty, result.cost))
-        with open(os.path.join(EXAMPLES_DIR, folder, "README.md")) as handle:
-            suite.check(label + ": the README quotes this result",
+        with open(os.path.join(os.path.dirname(EXAMPLES_DIR), "docs",
+                               "examples.md")) as handle:
+            suite.check(label + ": docs/examples.md quotes this result",
                         "Cost = %d_%d" % (cost, cost) in handle.read())
 
     # The heatmaps of the examples follow the rule of cost_heatmap.py.

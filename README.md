@@ -37,7 +37,8 @@ guidance/            the guidance package (Python): model, heatmap export, train
 examples/            one small instance per problem class, with expected results
 tests/               regression suite, tour verifier, brute-force certifier
 docs/                architecture.md (how the solver works), parameters.md and
-                     file-formats.md (its interface)
+                     file-formats.md (its interface), guidance.md, examples.md,
+                     tests.md
 ```
 
 ## Quick start
@@ -105,9 +106,9 @@ TOUR_FILE = atsp.tour
 ```
 
 File names in it are relative to the directory the solver is started
-in. [examples/](examples/README.md) has one such example for every
-problem class; each README explains the output and the tour, and for
-several vehicles how the tour splits into routes.
+in. `examples/` has one such example for every problem class;
+[docs/examples.md](docs/examples.md) explains the output and the tour
+of each, and for several vehicles how the tour splits into routes.
 
 ### 3. Export a heatmap with the guidance package
 
@@ -149,7 +150,7 @@ instance it finds the optimal cost again (`Cost = 564_564`). The
 options of the export command, the training of new models
 (`python -m nls_guidance.train`) and the instances that the pretrained
 models were trained on are described in
-[guidance/README.md](guidance/README.md).
+[docs/guidance.md](docs/guidance.md).
 
 ### 4. Run the tests
 
@@ -163,7 +164,7 @@ The suite needs Python 3 and no packages. It solves tiny instances with
 known optimum, checks every tour with an independent verifier, feeds
 the solver malformed files, and runs the examples. It takes a few
 seconds and ends with `ALL TESTS PASSED`. See
-[tests/README.md](tests/README.md).
+[docs/tests.md](docs/tests.md).
 
 To check a tour of your own:
 
@@ -208,9 +209,12 @@ detail and names the functions and files that implement each part.
   every problem class with complete small examples, the heatmap file,
   the tour file, the choice of the search core, and the optional input
   files.
-- [examples/README.md](examples/README.md),
-  [tests/README.md](tests/README.md),
-  [guidance/README.md](guidance/README.md).
+- [docs/guidance.md](docs/guidance.md): the guidance package: heatmap
+  export, training, the dataset format and the pretrained models.
+- [docs/examples.md](docs/examples.md): the examples, one per problem
+  class.
+- [docs/tests.md](docs/tests.md): the test suite, the tour verifier and
+  the certifier.
 
 ## Requirements
 
@@ -219,7 +223,7 @@ detail and names the functions and files that implement each part.
   library.
 - Tests and examples: Python 3, standard library only.
 - Guidance package: Python 3 with PyTorch and NumPy (see
-  [guidance/README.md](guidance/README.md)). The solver itself does not
+  [docs/guidance.md](docs/guidance.md)). The solver itself does not
   need Python.
 
 ## Known limitations
@@ -259,7 +263,7 @@ detail and names the functions and files that implement each part.
   error message and exit code 1.
 - A pretrained model reflects the instances it was trained on (problem
   class, size, cost structure); see
-  [guidance/README.md](guidance/README.md).
+  [docs/guidance.md](docs/guidance.md).
 
 The section *Limits* of [docs/parameters.md](docs/parameters.md) gives
 the exact conditions and the error messages.

@@ -76,7 +76,7 @@ Everything else was written for this project: `solver/src/nls.c`,
 written for this project, the changes to the LKH-AMZ files, the
 guidance package and its pretrained models (`guidance/`), the examples
 (`examples/`), the tests (`tests/`) and the documentation (`docs/`, the
-README files).
+README).
 
 The network of the guidance package is the residual gated graph
 convolutional network that Joshi, Laurent and Bresson (2019) applied to
