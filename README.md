@@ -36,9 +36,6 @@ guidance/            the guidance package (Python): model, heatmap export, train
                      pretrained checkpoints
 examples/            one small instance per problem class, with expected results
 tests/               regression suite, tour verifier, brute-force certifier
-docs/                architecture.md (how the solver works), parameters.md and
-                     file-formats.md (its interface), guidance.md, examples.md,
-                     tests.md
 ```
 
 ## Quick start
@@ -106,9 +103,7 @@ TOUR_FILE = atsp.tour
 ```
 
 File names in it are relative to the directory the solver is started
-in. `examples/` has one such example for every problem class;
-[docs/examples.md](docs/examples.md) explains the output and the tour
-of each, and for several vehicles how the tour splits into routes.
+in. `examples/` has one such example for every problem class.
 
 ### 3. Export a heatmap with the guidance package
 
@@ -146,11 +141,9 @@ cd examples/acvrp
 ```
 
 The run ends with a result line like that of step 2; on this small
-instance it finds the optimal cost again (`Cost = 564_564`). The
-options of the export command, the training of new models
-(`python -m nls_guidance.train`) and the instances that the pretrained
-models were trained on are described in
-[docs/guidance.md](docs/guidance.md).
+instance it finds the optimal cost again (`Cost = 564_564`).
+`python -m nls_guidance.export --help` lists the options of the export
+command; new models are trained with `python -m nls_guidance.train`.
 
 ### 4. Run the tests
 
@@ -163,8 +156,7 @@ python tests/run_tests.py
 The suite needs Python 3 and no packages. It solves tiny instances with
 known optimum, checks every tour with an independent verifier, feeds
 the solver malformed files, and runs the examples. It takes a few
-seconds and ends with `ALL TESTS PASSED`. See
-[docs/tests.md](docs/tests.md).
+seconds and ends with `ALL TESTS PASSED`.
 
 To check a tour of your own:
 
@@ -194,28 +186,6 @@ style moves and keeps it if it is the best so far. Later trials restart
 from a new tour built around the arcs of the best tour, or from the
 best tour after a random perturbation.
 
-[docs/architecture.md](docs/architecture.md) explains the search in
-detail and names the functions and files that implement each part.
-
-## Documentation
-
-- [docs/architecture.md](docs/architecture.md): how the solver works:
-  the idea, the life of a run, the two search cores file by file, the
-  constants one might tune, and where to start when adding a constraint
-  or a move.
-- [docs/parameters.md](docs/parameters.md): how to run the solver, all
-  keywords of the parameter file, the output, exit codes and limits.
-- [docs/file-formats.md](docs/file-formats.md): the problem file for
-  every problem class with complete small examples, the heatmap file,
-  the tour file, the choice of the search core, and the optional input
-  files.
-- [docs/guidance.md](docs/guidance.md): the guidance package: heatmap
-  export, training, the dataset format and the pretrained models.
-- [docs/examples.md](docs/examples.md): the examples, one per problem
-  class.
-- [docs/tests.md](docs/tests.md): the test suite, the tour verifier and
-  the certifier.
-
 ## Requirements
 
 - Solver: gcc, GNU make and GNU binutils (`ld`, `objcopy`). On Windows:
@@ -223,8 +193,7 @@ detail and names the functions and files that implement each part.
   library.
 - Tests and examples: Python 3, standard library only.
 - Guidance package: Python 3 with PyTorch and NumPy (see
-  [docs/guidance.md](docs/guidance.md)). The solver itself does not
-  need Python.
+  `guidance/requirements.txt`). The solver itself does not need Python.
 
 ## Known limitations
 
@@ -262,11 +231,7 @@ detail and names the functions and files that implement each part.
   written, the result line is still printed and the run ends with an
   error message and exit code 1.
 - A pretrained model reflects the instances it was trained on (problem
-  class, size, cost structure); see
-  [docs/guidance.md](docs/guidance.md).
-
-The section *Limits* of [docs/parameters.md](docs/parameters.md) gives
-the exact conditions and the error messages.
+  class, size, cost structure).
 
 ## License and acknowledgment
 

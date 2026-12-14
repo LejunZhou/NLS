@@ -1,7 +1,7 @@
 """Reader for the problem files of the solver.
 
-A problem file is a TSPLIB file with an explicit full cost matrix; its format
-is described in ``docs/file-formats.md``. This module reads the entries that
+A problem file is a TSPLIB file with an explicit full cost matrix. This
+module reads the entries that
 define a routing problem (cost matrix, time windows, service times, capacity,
 demands, vehicles, depot, pickup-and-delivery pairs) into a ``Problem``.
 

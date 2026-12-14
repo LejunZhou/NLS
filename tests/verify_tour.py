@@ -13,8 +13,8 @@ every constraint of the problem:
                         clock per route, including the return to the depot
     vehicles            the number of routes that are used
 
-It shares no code with the solver. The rules are those of
-docs/file-formats.md. The same functions are used by certify.py, which
+It shares no code with the solver. The same functions are used by
+certify.py, which
 enumerates all tours of a tiny instance, and by run_tests.py.
 
 Exit code: 0 if the tour is valid and meets all constraints, 1 if it is
@@ -30,7 +30,7 @@ import re
 import sys
 
 # A "latest" value of exactly 1000000 in TIME_WINDOW_SECTION means
-# "no deadline" (docs/file-formats.md, section "Time windows").
+# "no deadline".
 OPEN_WINDOW = 1000000
 NO_DEADLINE = float("inf")
 
