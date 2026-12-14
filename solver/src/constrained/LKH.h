@@ -115,8 +115,7 @@ struct Node {
     Candidate *CandidateSet;    /* Out-list: the candidate arcs from
                                    this node to the nodes To */
     Candidate *InCandidateSet;  /* In-list: the candidate arcs from the
-                                   nodes To to this node (the same arcs
-                                   as in the out-lists, BuildInCandidates) */
+                                   nodes To to this node */
     double ServiceTime;
     int DepotId;     /* 1 for the depot, 2, 3, ... for its copies (one
                         copy for each vehicle after the first); 0 for

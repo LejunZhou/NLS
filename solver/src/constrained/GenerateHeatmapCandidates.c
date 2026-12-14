@@ -4,8 +4,8 @@
  * GenerateHeatmapCandidates gives every node the out-list of its
  * best-scored outgoing arcs. CreateCandidateSet calls it in place of
  * LKH's ascent and alpha-values when a heatmap is given and
- * HEATMAP_CANDIDATES_ONLY is 1. The in-lists are derived from the
- * out-lists later (BuildInCandidates).
+ * HEATMAP_CANDIDATES_ONLY is 1. The in-lists are built later, from the
+ * columns of the heatmap (BuildInCandidates).
  */
 
 #include "LKH.h"

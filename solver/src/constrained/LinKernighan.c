@@ -36,9 +36,9 @@ long long LinKernighan()
     Node *t1, *t2;
     static int InListsBuilt = 0;
 
-    /* The in-lists are derived from the out-lists once, before the first
-       descent. Arcs that AdjustCandidateSet adds to the out-lists after
-       a better tour do not enter them. */
+    /* The in-lists are built once per run, before the first descent.
+       Arcs that AdjustCandidateSet adds to the out-lists after a better
+       tour do not enter them. */
     if (!InListsBuilt) {
         BuildInCandidates();
         InListsBuilt = 1;
