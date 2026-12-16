@@ -1,7 +1,7 @@
 # NLS
 
-Paper: [arXiv:2612.23542](https://arxiv.org/abs/2612.23542), the extended
-version with Appendices A–H.
+**[NLS: Native Local Search for Asymmetric Routing via Learned Guidance](https://arxiv.org/abs/2612.23542)**  
+Lejun Zhou, Yi Ju, Scott Moura · AAAI 2027 · [arXiv:2612.23542](https://arxiv.org/abs/2612.23542)
 
 NLS is a local-search solver for asymmetric routing problems that works
 directly on the directed graph of the problem, without the usual
@@ -268,19 +268,5 @@ software in academic work, please cite the paper:
   author    = {Zhou, Lejun and Ju, Yi and Moura, Scott},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
-}
-```
-
-For the appendices, cite the extended version:
-
-```bibtex
-@misc{zhou2026nlsextended,
-  title         = {{NLS}: Native Local Search for Asymmetric Routing via Learned Guidance},
-  author        = {Zhou, Lejun and Ju, Yi and Moura, Scott},
-  year          = {2026},
-  eprint        = {2612.23542},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AI},
-  url           = {https://arxiv.org/abs/2612.23542}
 }
 ```
