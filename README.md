@@ -1,8 +1,7 @@
 # NLS
 
 Paper: [arXiv:2612.23542](https://arxiv.org/abs/2612.23542), the extended
-version with Appendices A–H (also in this repository as
-[NLS-Extended.pdf](NLS-Extended.pdf)).
+version with Appendices A–H.
 
 NLS is a local-search solver for asymmetric routing problems that works
 directly on the directed graph of the problem, without the usual
