@@ -631,12 +631,10 @@ void SearchMovesWith(Node *t1, Node *t2, long long *G0, long long *Gain,
            The two sweeps take O(n) steps for each t4, whereas all other
            families are bounded by the lengths of the candidate lists.
            They therefore submit moves of positive gain only, in repair
-           mode too, and they are used on instances without time windows
-           and on instances with both time windows and capacity, but not
-           with time windows alone, and under pickup and delivery only
-           without time windows and capacity (PDTSP). */
-        if (G3 > 0 &&
-            (!PickupDeliveryUsed || (!TimeWindowsUsed && Capacity <= 0)) &&
+           mode too. They are used (a) without time windows and without
+           pickup and delivery, (b) with time windows and capacity, and
+           (c) with pickup and delivery alone (PickupDeliveryOnly). */
+        if (G3 > 0 && (!PickupDeliveryUsed || PickupDeliveryOnly()) &&
             (!TimeWindowsUsed || Capacity)) {
             for (t5 = t2; t5 != t3; t5 = t6) {
                 t6 = SUC(t5);

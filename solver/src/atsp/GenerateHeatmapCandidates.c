@@ -29,8 +29,9 @@ typedef struct {
 
 /* Order of the arcs that leave one node: higher score first, equal
  * scores by lower cost, then by lower node number. No two arcs compare
- * equal, so the sorted order does not depend on the qsort of the C
- * library. With a constant heatmap the order is nearest arc first. */
+ * equal (ReadHeatmap rejects a score that is not a number), so the order
+ * is a strict total order. With a constant heatmap it is nearest arc
+ * first. */
 static int CmpOutArcs(const void *a, const void *b)
 {
     const OutArc *x = (const OutArc *) a;
@@ -51,7 +52,9 @@ static int CmpOutArcs(const void *a, const void *b)
 /* 1 if no node has a fixed edge. Then every arc passes the filters
  * Forbidden and IsPossibleCandidate (Forbidden is 0 in this core, and
  * IsPossibleCandidate rejects an arc only next to a fixed edge), and the
- * lists can be built without calling them. */
+ * lists can be built without calling them. No reader of this core
+ * creates a fixed edge, so this always holds here; the filters are kept
+ * for fixed edges, as in LKH (compare rule (A) in ChooseInitialTour.c). */
 int NoFixedEdges(void)
 {
     Node *N = FirstNode;
@@ -64,9 +67,8 @@ int NoFixedEdges(void)
 
 /* TopInsertOut offers the arc A to Best[0..*Count-1], the at most K best
  * arcs seen so far in the order of CmpOutArcs. Since CmpOutArcs is a
- * strict total order for scores that are not NaN, Best ends up with the
- * same arcs in the same order as the first K entries of the whole sorted
- * set. */
+ * strict total order, Best ends up with the same arcs in the same order
+ * as the first K entries of the whole sorted set. */
 static void TopInsertOut(OutArc *Best, int *Count, int K, const OutArc *A)
 {
     int j = *Count;
@@ -116,7 +118,8 @@ static void AllocateOutList(Node *From, int MaxCandidates)
 void GenerateHeatmapCandidates(int MaxCandidates, int Symmetric)
 {
     Node *From, *To;
-    int n = Dimension;
+    OutArc *Best;
+    int Filter;
 
     if (MaxCandidates <= 0)
         eprintf("HEATMAP_CANDIDATES must be >= 1");
@@ -127,87 +130,41 @@ void GenerateHeatmapCandidates(int MaxCandidates, int Symmetric)
     else
         eprintf("GenerateHeatmapCandidates: HEATMAP_FILE is not specified");
 
-    if (NoFixedEdges()) {
-        /* Without fixed edges no filter applies, and the best
-           MaxCandidates arcs of a row are selected in one pass instead
-           of sorting all n - 1 (TopInsertOut). A row with a NaN score is
-           sorted as below. */
-        OutArc *E = (OutArc *) malloc((size_t) n * sizeof(OutArc));
-        OutArc *Best =
-            (OutArc *) malloc((size_t) MaxCandidates * sizeof(OutArc));
-        if (!E || !Best)
-            eprintf("GenerateHeatmapCandidates: out of memory");
-        From = FirstNode;
-        do {
-            int m = 0, k = 0, i, HasNaN = 0;
-            OutArc A;
-            AllocateOutList(From, MaxCandidates);
-            To = FirstNode;
-            do {
-                if (To != From) {
-                    A.To = To;
-                    A.Score = HeatmapScore(From->Id, To->Id);
-                    A.Cost = (int) Distance(From, To);
-                    if (A.Score != A.Score)
-                        HasNaN = 1;
-                    E[m++] = A;
-                    if (!HasNaN)
-                        TopInsertOut(Best, &k, MaxCandidates, &A);
-                }
-            } while ((To = To->Suc) != FirstNode);
-            if (HasNaN) {
-                qsort(E, (size_t) m, sizeof(OutArc), CmpOutArcs);
-                for (k = 0; k < m && k < MaxCandidates; k++)
-                    Best[k] = E[k];
-            }
-            for (i = 0; i < k; i++) {
-                Candidate *Cand = &From->CandidateSet[i];
-                Cand->To = Best[i].To;
-                Cand->Cost = Best[i].Cost;
-                Cand->Alpha = i;           /* the rank, 0 is the best */
-            }
-            From->CandidateSet[k].To = 0;  /* end of the list */
-        } while ((From = From->Suc) != FirstNode);
-        free(E);
-        free(Best);
-        From = 0;
-    } else
-        From = FirstNode;
-    if (From) do {
-        OutArc *E = (OutArc *) malloc((size_t)(n - 1) * sizeof(OutArc));
-        int m = 0, k = 0, i;
-
-        if (!E)
-            eprintf("GenerateHeatmapCandidates: out of memory");
+    /* The best MaxCandidates arcs of a row are selected in one pass
+       (TopInsertOut) instead of sorting the row. The filters are called
+       only if there are fixed edges (NoFixedEdges). */
+    Filter = !NoFixedEdges();
+    Best = (OutArc *) malloc((size_t) MaxCandidates * sizeof(OutArc));
+    if (!Best)
+        eprintf("GenerateHeatmapCandidates: out of memory");
+    From = FirstNode;
+    do {
+        int k = 0, i;
+        OutArc A;
 
         AllocateOutList(From, MaxCandidates);
-
         To = FirstNode;
         do {
-            if (To != From) {
-                if (!Forbidden(From, To) && IsPossibleCandidate(From, To)) {
-                    E[m].To = To;
-                    E[m].Score = HeatmapScore(From->Id, To->Id);
-                    E[m].Cost = (int) Distance(From, To);
-                    m++;
-                }
+            if (To != From &&
+                (!Filter ||
+                 (!Forbidden(From, To) && IsPossibleCandidate(From, To)))) {
+                A.To = To;
+                A.Score = HeatmapScore(From->Id, To->Id);
+                A.Cost = (int) Distance(From, To);
+                TopInsertOut(Best, &k, MaxCandidates, &A);
             }
         } while ((To = To->Suc) != FirstNode);
-
-        qsort(E, (size_t)m, sizeof(OutArc), CmpOutArcs);
-
-        for (i = 0; i < m && k < MaxCandidates; i++) {
-            Candidate *Cand = &From->CandidateSet[k++];
-            Cand->To = E[i].To;
-            Cand->Cost = E[i].Cost;
+        for (i = 0; i < k; i++) {
+            Candidate *Cand = &From->CandidateSet[i];
+            Cand->To = Best[i].To;
+            Cand->Cost = Best[i].Cost;
             Cand->Alpha = i;               /* the rank, 0 is the best */
-            if (Fixed(From, E[i].To))
+            if (Fixed(From, Best[i].To))
                 Cand->Alpha = INT_MIN;     /* a fixed edge */
         }
-
         From->CandidateSet[k].To = 0;      /* end of the list */
-        free(E);
     } while ((From = From->Suc) != FirstNode);
+    free(Best);
 
     AddTourCandidates();
     if (Symmetric)

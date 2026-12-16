@@ -239,10 +239,11 @@ best tour after a random perturbation.
 
 The solver builds on LKH-AMZ by Keld Helsgaun, which is distributed
 under the MIT license ([LICENSE-LKH-AMZ.txt](LICENSE-LKH-AMZ.txt)). The
-files in `solver/src/base` are, with two exceptions, LKH-AMZ files, most
-of them unchanged, and the files of the two search cores started from
-the LKH-AMZ files of the same names. The search cores re-implement ideas of LKH-3, also by
-Keld Helsgaun, for directed tours: the trial loop, the Lin-Kernighan
+files in `solver/src/base` are, apart from four files written for this
+project, LKH-AMZ files or adapted from them, most of them unchanged, and
+the files of the two search cores started from the LKH-AMZ files of the
+same names. The search cores re-implement ideas of LKH-3, also by Keld
+Helsgaun, for directed tours: the trial loop, the Lin-Kernighan
 descent with sequential 5-exchanges, the non-sequential moves, the tour
 merging and the penalty functions for constrained problems. They
 contain no code of LKH-3. [NOTICE.md](NOTICE.md) states the origin of

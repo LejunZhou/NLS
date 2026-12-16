@@ -10,6 +10,6 @@
 
 int ReadInt(FILE *F, int *v);
 int NextNumber(const char **P, double *x);
-char *ReadWholeFile(const char *Name);
+char *ReadWholeFile(FILE *F);
 
 #endif

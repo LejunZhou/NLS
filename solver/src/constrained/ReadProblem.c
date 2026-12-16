@@ -556,12 +556,13 @@ static void Read_EDGE_WEIGHT_SECTION()
                 /* ReadInt reads as fscanf(ProblemFile, "%d", &W) does.
                    A number that does not fit in an int is an error off
                    the diagonal; on the diagonal, which may hold any
-                   marker, it is stored modulo 2^32 as before. */
-                if ((Status = ReadInt(ProblemFile, &W)) != 1 &&
-                    !(Status < 0 && j == i))
-                    eprintf(Status < 0 ?
-                            "EDGE_WEIGHT_SECTION: weight out of range" :
-                            "EDGE_WEIGHT_SECTION: Missing weight");
+                   marker, it is stored modulo 2^32, as fscanf stores
+                   it. */
+                if ((Status = ReadInt(ProblemFile, &W)) == 0)
+                    eprintf("EDGE_WEIGHT_SECTION: Missing weight");
+                if (Status < 0 && j != i)
+                    eprintf("EDGE_WEIGHT_SECTION: the weight in row %d, "
+                            "column %d does not fit in an int", i, j);
                 Ni->C[j] = W;
                 if (j != i && W > M)
                     M = W;

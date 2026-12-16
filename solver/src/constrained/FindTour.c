@@ -18,9 +18,10 @@
  * FindTour returns.
  *
  * From the second trial on, the local optimum of a trial is first merged
- * with the best tour (MergeWithBestTourIPT, as in the ATSP core). The
- * merge compares costs only, so the merged tour is kept only if its
- * penalty is not larger than that of the local optimum; then it is
+ * with the best tour (MergeKeepingPenalty, which uses
+ * ../base/MergeWithBestTourIPT.c, as the ATSP core does). The merge
+ * compares costs only, so the merged tour is kept only if its penalty
+ * is not larger than that of the local optimum; then it is
  * lexicographically better. A merged tour that becomes the best tour has
  * not been descended itself, as in LKH-3, which also merges every trial;
  * the partial activation after a kick (LinKernighan) and the hash-table
@@ -31,6 +32,47 @@
  * the best tour and leaves its penalty in CurrentPenalty; the tour is
  * in the Suc/Pred ring and in the BestSuc fields.
  */
+
+/*
+ * MergeKeepingPenalty merges the local optimum in the ring (cost Cost,
+ * penalty CurrentPenalty) with the best tour and returns the cost of the
+ * tour that is then in the ring. MergeWithBestTourIPT replaces the ring
+ * only by a cheaper tour and compares costs only, so the penalty of the
+ * merged tour is computed here: with CurrentPenalty = LLONG_MAX and no
+ * move pending, Penalty() walks the whole ring. If that penalty is
+ * larger, the old ring and its hash value are put back; the caches of
+ * Penalty() then still describe the merged tour, and LinKernighan
+ * rebuilds them before it reads them.
+ */
+static long long MergeKeepingPenalty(long long Cost)
+{
+    static Node **SavedSuc = 0;
+    long long OldPenalty = CurrentPenalty, MergedCost, MergedPenalty;
+    unsigned OldHash = Hash;
+    int k;
+
+    if (!SavedSuc &&
+        !(SavedSuc = (Node **) malloc((Dimension + 1) * sizeof(Node *))))
+        eprintf("FindTour: out of memory");
+    for (k = 1; k <= Dimension; k++)
+        SavedSuc[k] = NodeSet[k].Suc;
+    MergedCost = MergeWithBestTourIPT(Cost);
+    if (MergedCost >= Cost)
+        return Cost;            /* the ring is unchanged */
+    CurrentPenalty = LLONG_MAX;
+    MergedPenalty = Penalty();
+    if (MergedPenalty <= OldPenalty) {
+        CurrentPenalty = MergedPenalty;
+        return MergedCost;
+    }
+    for (k = 1; k <= Dimension; k++) {
+        NodeSet[k].Suc = SavedSuc[k];
+        SavedSuc[k]->Pred = &NodeSet[k];
+    }
+    Hash = OldHash;
+    CurrentPenalty = OldPenalty;
+    return Cost;
+}
 
 long long FindTour()
 {
@@ -70,45 +112,8 @@ long long FindTour()
                 FirstNode = FirstNode->Suc;
         ChooseInitialTour();
         Cost = LinKernighan();
-        if (Trial > 1 && FirstNode->BestSuc && BetterCost < LLONG_MAX) {
-            /* The merge replaces the ring only by a cheaper tour; its
-               penalty is computed here (no move is pending, so Penalty()
-               walks the whole ring) and the old ring is put back if it
-               is larger. The time-window cache then describes the merged
-               ring; the next LinKernighan rebuilds it before any use. */
-            static Node **SavedSuc = 0;
-            long long OldPenalty = CurrentPenalty, MergedCost;
-            int k;
-            if (!SavedSuc &&
-                !(SavedSuc = (Node **) malloc((Dimension + 1) *
-                                              sizeof(Node *))))
-                eprintf("FindTour: out of memory");
-            for (k = 1; k <= Dimension; k++)
-                SavedSuc[k] = NodeSet[k].Suc;
-            MergedCost = MergeWithBestTourIPT(Cost);
-            if (MergedCost < Cost) {
-                long long MergedPenalty;
-                CurrentPenalty = LLONG_MAX;
-                MergedPenalty = Penalty();
-                if (MergedPenalty <= OldPenalty) {
-                    Cost = MergedCost;
-                    CurrentPenalty = MergedPenalty;
-                } else {
-                    for (k = 1; k <= Dimension; k++) {
-                        NodeSet[k].Suc = SavedSuc[k];
-                        SavedSuc[k]->Pred = &NodeSet[k];
-                    }
-                    if (HashingUsed) {
-                        Node *N = FirstNode;
-                        Hash = 0;
-                        do
-                            Hash ^= Rand[N->Id] * Rand[N->Suc->Id];
-                        while ((N = N->Suc) != FirstNode);
-                    }
-                    CurrentPenalty = OldPenalty;
-                }
-            }
-        }
+        if (Trial > 1 && FirstNode->BestSuc && BetterCost < LLONG_MAX)
+            Cost = MergeKeepingPenalty(Cost);
         if (CurrentPenalty < BetterPenalty ||
             (CurrentPenalty == BetterPenalty && Cost < BetterCost)) {
             if (TraceLevel >= 1) {
@@ -118,12 +123,12 @@ long long FindTour()
             BetterCost = Cost;
             BetterPenalty = CurrentPenalty;
             RecordBetterTour();
-            /* Under pickup and delivery without time windows and
-               capacity (PDTSP) the lists stay as the heatmap made them:
-               on PDTSP the adjustment (new tour arcs and their reverses
-               appended, arcs of both best tours moved to the front)
-               cost quality. */
-            if (!PickupDeliveryUsed || TimeWindowsUsed || Capacity > 0)
+            /* Under PickupDeliveryOnly() the out-lists stay as
+               CreateCandidateSet made them; for that class the
+               adjustment (new tour arcs and their reverses appended,
+               arcs of both best tours moved to the front) was found to
+               make the tours worse. */
+            if (!PickupDeliveryOnly())
                 AdjustCandidateSet();
             PrepareKicking();
             if (HashingUsed) {

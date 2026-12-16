@@ -8,15 +8,18 @@
 /*
  * MergeWithBestTourIPT merges the current tour T1 (the Suc ring, cost
  * Cost1) with the best tour T2 (the BestSuc fields) by iterative partial
- * transcription (Mobius et al., 1999), following MergeWithTourIPT of
- * LKH-3.
+ * transcription (Mobius et al., 1999). It is adapted from MergeWithTour
+ * of LKH-AMZ (MergeWithTour.c in this directory, which corresponds to
+ * MergeWithTourIPT of LKH-3): the same transcription loop, written for
+ * directed tours and with arrays in place of node fields.
  *
  * Nodes whose predecessor and successor agree in both tours are
  * contracted. On the remaining nodes the tours are compared sub-path by
  * sub-path: where both visit the same set of nodes between the same two
  * end nodes at different cost, the cheaper sub-path is copied into the
- * other tour. Only sub-paths in tour direction are compared; LKH-3 also
- * tries the reversed direction, which would use different arcs here.
+ * other tour. Only sub-paths in tour direction are compared;
+ * MergeWithTour also tries the reversed direction, which would use
+ * different arcs here.
  *
  * If the cheaper of the two resulting tours was changed by a
  * transcription and costs less than Cost1, it replaces the ring, Hash is

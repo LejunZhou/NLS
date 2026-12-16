@@ -16,8 +16,9 @@
  *
  * In front of them the file holds what the tree needs to decide quickly:
  * the test whether a sequential exchange gives one tour, tables of the
- * cheapest entries of the candidate lists, and the marks of the arcs
- * that a chain of exchanges has added.
+ * cheapest entries of the candidate lists, bounds that let it skip
+ * level-5 loops, and the marks of the arcs that a chain of exchanges has
+ * added.
  */
 
 /*
@@ -321,19 +322,76 @@ static int AddedByChain(Node *a)
 }
 
 /*
- * Bounds that let the move tree skip a whole level-5 loop. For the node
- * h whose list a level-5 loop scans (the open head CH[4] in the head
- * view, the open tail v4 in the tail view), Leaf5B1[h] is the largest
- * value of G8 - G6 and Leaf5B2[h] the largest value of Close - G6 over
- * the entries of that list. The tour does not change during one call of
+ * Bounds that let the move tree skip a whole level-5 loop. A level-5
+ * loop scans one candidate list; each entry (a leaf of the tree) gives
+ * a 5-exchange, which is made if it improves the tour or kept if it is
+ * the best open continuation so far. For the node h whose list the loop
+ * scans (the open head CH[4] in the head view, the open tail v4 in the
+ * tail view), Level5MaxStep[h] is the largest value of G8 - G6 and
+ * Level5MaxClose[h] the largest value of Close - G6 over the entries of
+ * that list. The tour does not change during one call of
  * BestDirected5OptMove, so both are computed once per call and node
- * (Leaf5Stamp == Leaf5Call). If G6 + Leaf5B2 <= 0, no leaf of the loop
- * improves; if moreover G6 + Leaf5B1 <= max(BestOpen, 0), no leaf can
- * become the best continuation. The loop is then skipped, which changes
- * nothing else: the tests inside the loop only remove leaves.
+ * (Level5Stamp == Level5Call). If G6 + Level5MaxClose <= 0, no leaf of
+ * the loop improves; if moreover G6 + Level5MaxStep <= max(BestOpen, 0),
+ * no leaf can become the best continuation. The loop is then skipped,
+ * which changes nothing else: the tests inside the loop only remove
+ * leaves.
  */
-static long long *Leaf5B1 = 0, *Leaf5B2 = 0;
-static unsigned *Leaf5Stamp = 0, Leaf5Call = 0;
+static long long *Level5MaxStep = 0, *Level5MaxClose = 0;
+static unsigned *Level5Stamp = 0, Level5Call = 0;
+
+/* The bounds of the head view for the open head h, whose in-list the
+   loop scans; t1 is the anchor tail. A leaf whose closing arc would lead
+   from t1 to t1 never acts and is left out of Level5MaxClose. */
+static void HeadLevel5Bounds(Node *h, Node *t1)
+{
+    long long b1 = LLONG_MIN, b2 = LLONG_MIN, v;
+    Candidate *Nm;
+    Node *wm;
+
+    for (Nm = h->InCandidateSet; (wm = Nm->To); Nm++) {
+        v = SUC_COST(wm, SUC(wm)) - CAND_COST(Nm, wm, h);
+        if (v > b1)
+            b1 = v;
+        if (SUC(wm) != t1 && v - C(t1, SUC(wm)) > b2)
+            b2 = v - C(t1, SUC(wm));
+    }
+    Level5MaxStep[h->Id] = b1;
+    Level5MaxClose[h->Id] = b2;
+    Level5Stamp[h->Id] = Level5Call;
+}
+
+/* The bounds of the tail view for the open tail v4, whose out-list the
+   loop scans; t2 is the anchor head. A leaf with v5 == t2 never acts and
+   is left out of Level5MaxClose. */
+static void TailLevel5Bounds(Node *v4, Node *t2)
+{
+    long long b1 = LLONG_MIN, b2 = LLONG_MIN, v;
+    Candidate *Nm;
+    Node *wm, *pm;
+
+    for (Nm = v4->CandidateSet; (wm = Nm->To); Nm++) {
+        pm = PRED(wm);
+        v = SUC_COST(pm, wm) - CAND_COST(Nm, v4, wm);
+        if (v > b1)
+            b1 = v;
+        if (pm != t2 && v - C(pm, t2) > b2)
+            b2 = v - C(pm, t2);
+    }
+    Level5MaxStep[v4->Id] = b1;
+    Level5MaxClose[v4->Id] = b2;
+    Level5Stamp[v4->Id] = Level5Call;
+}
+
+/* 1 if the level-5 loop over the list of h can be skipped, at the gain
+   G6 of the open exchange and the best open continuation BestOpen. The
+   bounds of h must be those of the current call. */
+static int SkipLevel5(Node *h, long long G6, long long BestOpen)
+{
+    return Level5MaxClose[h->Id] == LLONG_MIN ||
+        (G6 + Level5MaxClose[h->Id] <= 0 &&
+         G6 + Level5MaxStep[h->Id] <= (BestOpen > 0 ? BestOpen : 0));
+}
 
 /*
  * BestDirected5OptMove performs one step of a Lin-Kernighan chain from
@@ -428,16 +486,18 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
 
     if (!GapMasksBuilt)
         BuildGapMasks();
-    if (!Leaf5Stamp) {
-        Leaf5B1 = (long long *) malloc((Dimension + 1) * sizeof(long long));
-        Leaf5B2 = (long long *) malloc((Dimension + 1) * sizeof(long long));
-        Leaf5Stamp = (unsigned *) calloc(Dimension + 1, sizeof(unsigned));
-        if (!Leaf5B1 || !Leaf5B2 || !Leaf5Stamp)
+    if (!Level5Stamp) {
+        Level5MaxStep =
+            (long long *) malloc((Dimension + 1) * sizeof(long long));
+        Level5MaxClose =
+            (long long *) malloc((Dimension + 1) * sizeof(long long));
+        Level5Stamp = (unsigned *) calloc(Dimension + 1, sizeof(unsigned));
+        if (!Level5MaxStep || !Level5MaxClose || !Level5Stamp)
             eprintf("BestDirected5OptMove: out of memory");
     }
-    if (++Leaf5Call == 0) {     /* a new stamp; clear all on wrap */
-        memset(Leaf5Stamp, 0, (Dimension + 1) * sizeof(unsigned));
-        Leaf5Call = 1;
+    if (++Level5Call == 0) {     /* a new stamp; clear all on wrap */
+        memset(Level5Stamp, 0, (Dimension + 1) * sizeof(unsigned));
+        Level5Call = 1;
     }
     *Gain = 0;
 
@@ -546,31 +606,11 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
                 if (Pos4 > PosHi)
                     PosHi = Pos4;
                 PosMid = Pos2 + Pos3 + Pos4 - PosLo - PosHi;
-                /* Skip the loop if no leaf can act (see Leaf5B1). A leaf
-                   whose closing arc would lead from t1 to t1 never acts
-                   and is left out of Leaf5B2. */
-                {
-                    Node *h = CH[4];
-                    if (Leaf5Stamp[h->Id] != Leaf5Call) {
-                        long long b1 = LLONG_MIN, b2 = LLONG_MIN, v;
-                        Candidate *Nm;
-                        Node *wm;
-                        for (Nm = h->InCandidateSet; (wm = Nm->To); Nm++) {
-                            v = SUC_COST(wm, SUC(wm)) - CAND_COST(Nm, wm, h);
-                            if (v > b1)
-                                b1 = v;
-                            if (SUC(wm) != t1 && v - C(t1, SUC(wm)) > b2)
-                                b2 = v - C(t1, SUC(wm));
-                        }
-                        Leaf5B1[h->Id] = b1;
-                        Leaf5B2[h->Id] = b2;
-                        Leaf5Stamp[h->Id] = Leaf5Call;
-                    }
-                    if (Leaf5B2[h->Id] == LLONG_MIN ||
-                        (G6 + Leaf5B2[h->Id] <= 0 &&
-                         G6 + Leaf5B1[h->Id] <= (BestOpen > 0 ? BestOpen : 0)))
-                        continue;
-                }
+                /* Skip the loop if no leaf can act (see Level5MaxStep). */
+                if (Level5Stamp[CH[4]->Id] != Level5Call)
+                    HeadLevel5Bounds(CH[4], t1);
+                if (SkipLevel5(CH[4], G6, BestOpen))
+                    continue;
                 Scanned5 = 0;
                 for (N5 = CH[4]->InCandidateSet; (w5 = N5->To); N5++) {
                     if (Narrow && ++Scanned5 > NARROW_WIDTH)
@@ -697,27 +737,10 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
                 if (Pos4 > PosHi)
                     PosHi = Pos4;
                 PosMid = Pos2 + Pos3 + Pos4 - PosLo - PosHi;
-                /* Skip the loop if no leaf can act (see Leaf5B1). A leaf
-                   with v5 == t2 never acts and is left out of Leaf5B2. */
-                if (Leaf5Stamp[v4->Id] != Leaf5Call) {
-                    long long b1 = LLONG_MIN, b2 = LLONG_MIN, v;
-                    Candidate *Nm;
-                    Node *wm, *pm;
-                    for (Nm = v4->CandidateSet; (wm = Nm->To); Nm++) {
-                        pm = PRED(wm);
-                        v = SUC_COST(pm, wm) - CAND_COST(Nm, v4, wm);
-                        if (v > b1)
-                            b1 = v;
-                        if (pm != t2 && v - C(pm, t2) > b2)
-                            b2 = v - C(pm, t2);
-                    }
-                    Leaf5B1[v4->Id] = b1;
-                    Leaf5B2[v4->Id] = b2;
-                    Leaf5Stamp[v4->Id] = Leaf5Call;
-                }
-                if (Leaf5B2[v4->Id] == LLONG_MIN ||
-                    (G6 + Leaf5B2[v4->Id] <= 0 &&
-                     G6 + Leaf5B1[v4->Id] <= (BestOpen > 0 ? BestOpen : 0)))
+                /* Skip the loop if no leaf can act (see Level5MaxStep). */
+                if (Level5Stamp[v4->Id] != Level5Call)
+                    TailLevel5Bounds(v4, t2);
+                if (SkipLevel5(v4, G6, BestOpen))
                     continue;
                 Scanned5 = 0;
                 for (N5 = v4->CandidateSet; (w5 = N5->To); N5++) {

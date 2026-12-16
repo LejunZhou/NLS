@@ -308,6 +308,11 @@ extern int TourFileError;   /* Set by WriteTour if the tour file could
 extern int TimeWindowsUsed; /* Specifies whether time window are used */
 extern int PickupDeliveryUsed; /* Specifies whether the problem has
                                   pickup-delivery pairs */
+/* 1 for pickup and delivery without time windows and without capacity
+   (PDTSP). For this class the search uses the Gain23 sweeps (Moves.c)
+   and keeps the out-lists as CreateCandidateSet made them (FindTour). */
+#define PickupDeliveryOnly() \
+    (PickupDeliveryUsed && !TimeWindowsUsed && !Capacity)
 extern int TraceLevel; /* Specifies the level of detail of the output
                           given during the solution process.
                           The value 0 signifies a minimum amount of

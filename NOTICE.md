@@ -12,23 +12,26 @@ distributed under the MIT license, copyright (c) 2021 Keld Helsgaun.
 The license text is in [LICENSE-LKH-AMZ.txt](LICENSE-LKH-AMZ.txt) and
 applies to the following parts of this repository.
 
-**`solver/src/base`** holds 44 files.
+**`solver/src/base`** holds 47 files.
 
-- 33 are LKH-AMZ files without changes other than white space:
+- 31 are LKH-AMZ files without changes other than white space:
   `Activate.c`, `AddCandidate.c`, `AddTourCandidates.c`, `Ascent.c`,
   `C.c`, `Connect.c`, `FixedCandidates.c`, `GenerateCandidates.c`,
-  `Hashing.c`, `Hashing.h`, `Heap.c`, `Heap.h`, `IsCandidate.c`,
-  `IsPossibleCandidate.c`, `KSwapKick.c`, `LKH.c`,
-  `MergeTourWithBestTour.c`, `MergeWithTour.c`, `Minimum1TreeCost.c`,
-  `MinimumSpanningTree.c`, `NormalizeNodeList.c`, `PrepareKicking.c`,
-  `PrintParameters.c`, `ReadLine.c`, `RecordBestTour.c`,
-  `RecordBetterTour.c`, `RemoveFirstActive.c`, `Statistics.c`,
-  `StatusReport.c`, `SymmetrizeCandidateSet.c`, `eprintf.c`,
-  `fscanint.c`, `printff.c`.
-- 9 are LKH-AMZ files that this project changed: `Between.c`,
+  `Heap.c`, `Heap.h`, `IsCandidate.c`, `IsPossibleCandidate.c`,
+  `KSwapKick.c`, `LKH.c`, `MergeTourWithBestTour.c`, `MergeWithTour.c`,
+  `Minimum1TreeCost.c`, `MinimumSpanningTree.c`, `NormalizeNodeList.c`,
+  `PrepareKicking.c`, `PrintParameters.c`, `ReadLine.c`,
+  `RecordBestTour.c`, `RecordBetterTour.c`, `RemoveFirstActive.c`,
+  `Statistics.c`, `StatusReport.c`, `SymmetrizeCandidateSet.c`,
+  `eprintf.c`, `fscanint.c`, `printff.c`.
+- 11 are LKH-AMZ files that this project changed: `Between.c`,
   `CandidateReport.c`, `Distance.c`, `Forbidden.c`, `GetTime.c`,
-  `LKHmain.c`, `Random.c`, `Segment.h`, `WriteTour.c`.
-- 2 were written for this project: `ReadHeatmap.c`, `ReadHeatmap.h`.
+  `Hashing.c`, `Hashing.h`, `LKHmain.c`, `Random.c`, `Segment.h`,
+  `WriteTour.c`.
+- 1 is adapted from an LKH-AMZ file: `MergeWithBestTourIPT.c`, from
+  `MergeWithTour.c` (the same transcription loop, for directed tours).
+- 4 were written for this project: `FastRead.c`, `FastRead.h`,
+  `ReadHeatmap.c`, `ReadHeatmap.h`.
 
 **`solver/src/atsp` and `solver/src/constrained`**, the two search
 cores, are derived works. Each file that has the name of an LKH-AMZ

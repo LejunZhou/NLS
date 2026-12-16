@@ -2,12 +2,11 @@
  * FastRead.c -- quick readers for the two large inputs: the weight matrix
  * of the problem file and the heatmap.
  *
- * At n = 1000 both inputs hold a million numbers. Read with one fscanf
- * call per number they took about 0.3 s (matrix) and 0.65 s (heatmap) of
- * a run with the MinGW C library. The readers here give the same numbers
- * in a few hundredths of a second: integers with getc, which reads from
- * the buffer of the stream, and the heatmap from a copy of the whole file
- * in memory.
+ * At n = 1000 both inputs hold a million numbers, and one fscanf call
+ * per number takes most of a second with some C libraries. The readers
+ * here give the same numbers much faster: integers with getc, which the
+ * C library may implement as a macro on the buffer of the stream, and
+ * the heatmap from a copy of the whole file in memory.
  */
 
 #include <stdio.h>
@@ -23,8 +22,10 @@
  * sets *v if an integer follows, and 0 if not (end of file, or another
  * character, which is left in the stream; a sign before it is consumed,
  * as by fscanf). If the number does not fit in an int, it returns -1 and
- * sets *v to the number modulo 2^32, which is what fscanf of the MinGW C
- * library stores.
+ * sets *v to the number modulo 2^32, which is what fscanf of the
+ * Microsoft C runtime (used by MinGW) stores. Unlike fscanint of LKH,
+ * which the other sections of a problem file use, ReadInt detects such
+ * numbers, so that a weight out of range is reported.
  */
 int ReadInt(FILE *F, int *v)
 {
@@ -101,13 +102,13 @@ static double Quotient(unsigned long long M, int k)
  * of them behind the point, whose digits form an integer of at most
  * 2^53, is converted by one division of two exact doubles (Quotient).
  * Every other form goes to strtod, on a copy of the token: strtod of the
- * MinGW C library measures the length of its whole argument first, which
- * on the whole file would take quadratic time. A token of which only a
- * prefix is a number gives that number, and the rest of the token is
- * where the next call starts (and fails). For well-formed numbers the
+ * Microsoft C runtime measures the length of its whole argument first,
+ * which on the whole file would take quadratic time. A token of which
+ * only a prefix is a number gives that number, and the next call starts
+ * at the rest of the token, as with fscanf. For well-formed numbers the
  * values are those of fscanf; on malformed input the two can differ in
  * whether an error is reported (for example "1e 5", which fscanf reads
- * as two numbers).
+ * as two numbers). NextNumber returns -1 if it runs out of memory.
  */
 int NextNumber(const char **P, double *x)
 {
@@ -146,7 +147,7 @@ int NextNumber(const char **P, double *x)
         while (Start[Len] && !isspace((unsigned char) Start[Len]))
             Len++;
         if (Len >= sizeof Small && !(Token = (char *) malloc(Len + 1)))
-            return 0;
+            return -1;
         memcpy(Token, Start, Len);
         Token[Len] = '\0';
         *x = strtod(Token, &End);
@@ -161,37 +162,43 @@ int NextNumber(const char **P, double *x)
 }
 
 /*
- * ReadWholeFile returns the contents of the file Name, ended by a zero
- * byte, or 0 if it cannot be read. The file is read in text mode, as
- * fopen(Name, "r") reads it.
+ * ReadWholeFile returns the rest of the stream F, ended by a zero byte,
+ * or 0 on a read error or when memory runs out; the caller opens and
+ * closes F. The size of a file in bytes bounds what a read in text mode
+ * returns, so the buffer is allocated once; it grows only if the size
+ * cannot be determined.
  */
-char *ReadWholeFile(const char *Name)
+char *ReadWholeFile(FILE *F)
 {
-    FILE *F = fopen(Name, "r");
-    char *Buf = 0, *NewBuf;
-    size_t Len = 0, Cap = 0, Got;
+    char *Buf, *NewBuf;
+    size_t Len = 0, Cap = (size_t) 1 << 20, Got;
+    long Start = ftell(F), End;
 
-    if (!F)
+    if (Start >= 0 && fseek(F, 0, SEEK_END) == 0) {
+        End = ftell(F);
+        if (fseek(F, Start, SEEK_SET) != 0)
+            return 0;
+        if (End >= Start)
+            Cap = (size_t) (End - Start) + 1;
+    }
+    if (!(Buf = (char *) malloc(Cap + 1)))
         return 0;
-    do {
-        if (Cap - Len < (1 << 16)) {
-            Cap = Cap ? 2 * Cap : 1 << 20;
-            if (!(NewBuf = (char *) realloc(Buf, Cap + 1))) {
+    while ((Got = fread(Buf + Len, 1, Cap - Len, F)) > 0) {
+        Len += Got;
+        if (Len == Cap) {
+            if (Cap > ((size_t) -1) / 2 - 1 ||
+                !(NewBuf = (char *) realloc(Buf, 2 * Cap + 1))) {
                 free(Buf);
-                fclose(F);
                 return 0;
             }
             Buf = NewBuf;
+            Cap *= 2;
         }
-        Got = fread(Buf + Len, 1, Cap - Len, F);
-        Len += Got;
-    } while (Got > 0);
+    }
     if (ferror(F)) {
         free(Buf);
-        fclose(F);
         return 0;
     }
-    fclose(F);
     Buf[Len] = '\0';
     return Buf;
 }
