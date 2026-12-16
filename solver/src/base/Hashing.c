@@ -16,13 +16,34 @@
  * Empty entries have Cost equal to LLONG_MIN.
  */
 
+/* The value of Magic of a table that has been emptied completely once.
+   AllocateStructures allocates the table with calloc, so a new table has
+   Magic 0. */
+#define HASH_MAGIC 0x48415348u
+
+/* A table that has been emptied completely once (Magic set, Used valid)
+   is emptied entry by entry from Used, any other table completely.
+   AllocateStructures allocates the table with calloc, so its first
+   emptying is a complete one. */
 void HashInitialize(HashTable * T)
 {
-    int i;
+    int i, Partial = T->Magic == HASH_MAGIC && T->Count >= 0 &&
+        T->Count <= HashTableSize;
 
-    for (i = 0; i < HashTableSize; i++) {
-        T->Entry[i].Hash = UINT_MAX;
-        T->Entry[i].Cost = LLONG_MIN;
+    for (i = 0; Partial && i < T->Count; i++)
+        if (T->Used[i] < 0 || T->Used[i] >= HashTableSize)
+            Partial = 0;
+    if (Partial) {
+        for (i = 0; i < T->Count; i++) {
+            T->Entry[T->Used[i]].Hash = UINT_MAX;
+            T->Entry[T->Used[i]].Cost = LLONG_MIN;
+        }
+    } else {
+        for (i = 0; i < HashTableSize; i++) {
+            T->Entry[i].Hash = UINT_MAX;
+            T->Entry[i].Cost = LLONG_MIN;
+        }
+        T->Magic = HASH_MAGIC;
     }
     T->Count = 0;
 }
@@ -51,7 +72,7 @@ void HashInsert(HashTable * T, unsigned Hash, long long Cost)
         while (T->Entry[i].Cost != LLONG_MIN)
             if ((i -= p) < 0)
                 i += HashTableSize;
-        T->Count++;
+        T->Used[T->Count++] = i;
     }
     T->Entry[i].Hash = Hash;
     T->Entry[i].Cost = Cost;

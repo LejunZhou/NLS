@@ -48,6 +48,41 @@ static int CmpOutArcs(const void *a, const void *b)
     return 0;
 }
 
+/* 1 if no node has a fixed edge. Then every arc passes the filters
+ * Forbidden and IsPossibleCandidate (Forbidden is 0 in this core, and
+ * IsPossibleCandidate rejects an arc only next to a fixed edge), and the
+ * lists can be built without calling them. */
+int NoFixedEdges(void)
+{
+    Node *N = FirstNode;
+    do
+        if (N->FixedTo1 || N->FixedTo2)
+            return 0;
+    while ((N = N->Suc) != FirstNode);
+    return 1;
+}
+
+/* TopInsertOut offers the arc A to Best[0..*Count-1], the at most K best
+ * arcs seen so far in the order of CmpOutArcs. Since CmpOutArcs is a
+ * strict total order for scores that are not NaN, Best ends up with the
+ * same arcs in the same order as the first K entries of the whole sorted
+ * set. */
+static void TopInsertOut(OutArc *Best, int *Count, int K, const OutArc *A)
+{
+    int j = *Count;
+    if (j == K) {
+        if (CmpOutArcs(A, &Best[K - 1]) >= 0)
+            return;
+        j = K - 1;
+    } else
+        (*Count)++;
+    while (j > 0 && CmpOutArcs(A, &Best[j - 1]) < 0) {
+        Best[j] = Best[j - 1];
+        j--;
+    }
+    Best[j] = *A;
+}
+
 /* Allocate the out-list of From, with room for MaxCandidates entries,
  * unless it exists already. A new list is terminated at once, because
  * IsPossibleCandidate scans the list (through IsCandidate) while it is
@@ -92,8 +127,53 @@ void GenerateHeatmapCandidates(int MaxCandidates, int Symmetric)
     else
         eprintf("GenerateHeatmapCandidates: HEATMAP_FILE is not specified");
 
-    From = FirstNode;
-    do {
+    if (NoFixedEdges()) {
+        /* Without fixed edges no filter applies, and the best
+           MaxCandidates arcs of a row are selected in one pass instead
+           of sorting all n - 1 (TopInsertOut). A row with a NaN score is
+           sorted as below. */
+        OutArc *E = (OutArc *) malloc((size_t) n * sizeof(OutArc));
+        OutArc *Best =
+            (OutArc *) malloc((size_t) MaxCandidates * sizeof(OutArc));
+        if (!E || !Best)
+            eprintf("GenerateHeatmapCandidates: out of memory");
+        From = FirstNode;
+        do {
+            int m = 0, k = 0, i, HasNaN = 0;
+            OutArc A;
+            AllocateOutList(From, MaxCandidates);
+            To = FirstNode;
+            do {
+                if (To != From) {
+                    A.To = To;
+                    A.Score = HeatmapScore(From->Id, To->Id);
+                    A.Cost = (int) Distance(From, To);
+                    if (A.Score != A.Score)
+                        HasNaN = 1;
+                    E[m++] = A;
+                    if (!HasNaN)
+                        TopInsertOut(Best, &k, MaxCandidates, &A);
+                }
+            } while ((To = To->Suc) != FirstNode);
+            if (HasNaN) {
+                qsort(E, (size_t) m, sizeof(OutArc), CmpOutArcs);
+                for (k = 0; k < m && k < MaxCandidates; k++)
+                    Best[k] = E[k];
+            }
+            for (i = 0; i < k; i++) {
+                Candidate *Cand = &From->CandidateSet[i];
+                Cand->To = Best[i].To;
+                Cand->Cost = Best[i].Cost;
+                Cand->Alpha = i;           /* the rank, 0 is the best */
+            }
+            From->CandidateSet[k].To = 0;  /* end of the list */
+        } while ((From = From->Suc) != FirstNode);
+        free(E);
+        free(Best);
+        From = 0;
+    } else
+        From = FirstNode;
+    if (From) do {
         OutArc *E = (OutArc *) malloc((size_t)(n - 1) * sizeof(OutArc));
         int m = 0, k = 0, i;
 

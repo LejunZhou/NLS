@@ -418,6 +418,7 @@ void CreateCandidateSet(void);
 void eprintf(const char *fmt, ...);
 int FixedCandidates(Node * N);
 long long FindTour(void);
+long long MergeWithBestTourIPT(long long Cost1);
 int Forbidden(Node * Na, Node * Nb);
 char *FullName(char * Name, long long Cost);
 int fscanint(FILE *f, int *v);

@@ -321,6 +321,21 @@ static int AddedByChain(Node *a)
 }
 
 /*
+ * Bounds that let the move tree skip a whole level-5 loop. For the node
+ * h whose list a level-5 loop scans (the open head CH[4] in the head
+ * view, the open tail v4 in the tail view), Leaf5B1[h] is the largest
+ * value of G8 - G6 and Leaf5B2[h] the largest value of Close - G6 over
+ * the entries of that list. The tour does not change during one call of
+ * BestDirected5OptMove, so both are computed once per call and node
+ * (Leaf5Stamp == Leaf5Call). If G6 + Leaf5B2 <= 0, no leaf of the loop
+ * improves; if moreover G6 + Leaf5B1 <= max(BestOpen, 0), no leaf can
+ * become the best continuation. The loop is then skipped, which changes
+ * nothing else: the tests inside the loop only remove leaves.
+ */
+static long long *Leaf5B1 = 0, *Leaf5B2 = 0;
+static unsigned *Leaf5Stamp = 0, Leaf5Call = 0;
+
+/*
  * BestDirected5OptMove performs one step of a Lin-Kernighan chain from
  * the anchor arc t1->t2, where t1 = *Anchor and t2 = SUC(t1). It is the
  * counterpart of Best5OptMove in LKH-3 for exchanges that keep the
@@ -413,6 +428,17 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
 
     if (!GapMasksBuilt)
         BuildGapMasks();
+    if (!Leaf5Stamp) {
+        Leaf5B1 = (long long *) malloc((Dimension + 1) * sizeof(long long));
+        Leaf5B2 = (long long *) malloc((Dimension + 1) * sizeof(long long));
+        Leaf5Stamp = (unsigned *) calloc(Dimension + 1, sizeof(unsigned));
+        if (!Leaf5B1 || !Leaf5B2 || !Leaf5Stamp)
+            eprintf("BestDirected5OptMove: out of memory");
+    }
+    if (++Leaf5Call == 0) {     /* a new stamp; clear all on wrap */
+        memset(Leaf5Stamp, 0, (Dimension + 1) * sizeof(unsigned));
+        Leaf5Call = 1;
+    }
     *Gain = 0;
 
     /* Move the single node t2: remove t1->t2, t2->t2s and x->y, and add
@@ -520,6 +546,31 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
                 if (Pos4 > PosHi)
                     PosHi = Pos4;
                 PosMid = Pos2 + Pos3 + Pos4 - PosLo - PosHi;
+                /* Skip the loop if no leaf can act (see Leaf5B1). A leaf
+                   whose closing arc would lead from t1 to t1 never acts
+                   and is left out of Leaf5B2. */
+                {
+                    Node *h = CH[4];
+                    if (Leaf5Stamp[h->Id] != Leaf5Call) {
+                        long long b1 = LLONG_MIN, b2 = LLONG_MIN, v;
+                        Candidate *Nm;
+                        Node *wm;
+                        for (Nm = h->InCandidateSet; (wm = Nm->To); Nm++) {
+                            v = SUC_COST(wm, SUC(wm)) - CAND_COST(Nm, wm, h);
+                            if (v > b1)
+                                b1 = v;
+                            if (SUC(wm) != t1 && v - C(t1, SUC(wm)) > b2)
+                                b2 = v - C(t1, SUC(wm));
+                        }
+                        Leaf5B1[h->Id] = b1;
+                        Leaf5B2[h->Id] = b2;
+                        Leaf5Stamp[h->Id] = Leaf5Call;
+                    }
+                    if (Leaf5B2[h->Id] == LLONG_MIN ||
+                        (G6 + Leaf5B2[h->Id] <= 0 &&
+                         G6 + Leaf5B1[h->Id] <= (BestOpen > 0 ? BestOpen : 0)))
+                        continue;
+                }
                 Scanned5 = 0;
                 for (N5 = CH[4]->InCandidateSet; (w5 = N5->To); N5++) {
                     if (Narrow && ++Scanned5 > NARROW_WIDTH)
@@ -646,6 +697,28 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
                 if (Pos4 > PosHi)
                     PosHi = Pos4;
                 PosMid = Pos2 + Pos3 + Pos4 - PosLo - PosHi;
+                /* Skip the loop if no leaf can act (see Leaf5B1). A leaf
+                   with v5 == t2 never acts and is left out of Leaf5B2. */
+                if (Leaf5Stamp[v4->Id] != Leaf5Call) {
+                    long long b1 = LLONG_MIN, b2 = LLONG_MIN, v;
+                    Candidate *Nm;
+                    Node *wm, *pm;
+                    for (Nm = v4->CandidateSet; (wm = Nm->To); Nm++) {
+                        pm = PRED(wm);
+                        v = SUC_COST(pm, wm) - CAND_COST(Nm, v4, wm);
+                        if (v > b1)
+                            b1 = v;
+                        if (pm != t2 && v - C(pm, t2) > b2)
+                            b2 = v - C(pm, t2);
+                    }
+                    Leaf5B1[v4->Id] = b1;
+                    Leaf5B2[v4->Id] = b2;
+                    Leaf5Stamp[v4->Id] = Leaf5Call;
+                }
+                if (Leaf5B2[v4->Id] == LLONG_MIN ||
+                    (G6 + Leaf5B2[v4->Id] <= 0 &&
+                     G6 + Leaf5B1[v4->Id] <= (BestOpen > 0 ? BestOpen : 0)))
+                    continue;
                 Scanned5 = 0;
                 for (N5 = v4->CandidateSet; (w5 = N5->To); N5++) {
                     if (Narrow && ++Scanned5 > NARROW_WIDTH)

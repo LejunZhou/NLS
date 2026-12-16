@@ -11,18 +11,39 @@
  */
 
 /* Largest Alpha of a best-tour arc that the walk follows (rule B in
-   ChooseInitialTour), unless REBUILD_RANK_LATE applies. */
+   ChooseInitialTour), unless REBUILD_RANK_LARGE or REBUILD_RANK_LATE
+   applies. */
 #define REBUILD_RANK 0
+/* Up to trial REBUILD_LATE_TRIAL, on instances with at least
+   REBUILD_LATE_MIN_N nodes whose out-lists come from the heatmap alone,
+   the walk follows best-tour arcs up to this heatmap rank. With rank 0
+   the walk keeps an arc of the best tour only where it is the first
+   choice of the heatmap, about half of the arcs with the released ATSP
+   model, and rebuilds the rest; on large instances such a trial costs
+   much and helps little. With rank 1 about three quarters of the arcs
+   are kept. Measured with the released model: better and faster at
+   n = 750 and 1000 (10 to 1000 trials); at n = 500 better at 10 trials
+   and about even at 100 and 1000 trials; at n = 300 about even; worse at
+   n = 100 to 238. Below REBUILD_LATE_MIN_N rank 0 stays. */
+#define REBUILD_RANK_LARGE 1
 /* Last trial in which the walk follows best-tour arcs up to Alpha
-   REBUILD_RANK on every instance. */
+   REBUILD_RANK (REBUILD_RANK_LARGE on large instances). */
 #define REBUILD_LATE_TRIAL 100
 /* After trial REBUILD_LATE_TRIAL, on instances with at least
    REBUILD_LATE_MIN_N nodes whose out-lists come from the heatmap alone,
-   the walk follows best-tour arcs up to this heatmap rank. The rule
-   depends on the number of the trial only, so a run with fewer trials is
-   the beginning of a run with more trials. */
-#define REBUILD_RANK_LATE 7
-/* Smallest number of nodes for which REBUILD_RANK_LATE applies. */
+   the walk follows best-tour arcs up to this heatmap rank. With rank 4
+   about 97% of the arcs of the best tour are kept (rank 7: 99.7%), so at
+   n = 1000 each late trial rebuilds about 25 to 30 arcs instead of
+   about 3. Measured with the released model at n = 500 to 1000 against
+   rank 7: better at every budget from 200 trials on, about 3.4 times the
+   cost per late trial, and still better at equal time (about even at
+   n = 500). Out-lists of 5 or more entries hold all of these ranks, so
+   the rule is the same for any such HEATMAP_CANDIDATES. The rule depends
+   on the number of the trial only, so a run with fewer trials is the
+   beginning of a run with more trials. */
+#define REBUILD_RANK_LATE 4
+/* Smallest number of nodes for which REBUILD_RANK_LARGE and
+   REBUILD_RANK_LATE apply. */
 #define REBUILD_LATE_MIN_N 500
 
 /*
@@ -69,15 +90,16 @@ void ChooseInitialTour()
     Candidate *NN;
     int Alternatives, Count, i;
     /* Largest Alpha that rule (B) accepts in this trial. On instances
-       with at least REBUILD_LATE_MIN_N nodes it becomes
-       REBUILD_RANK_LATE after trial REBUILD_LATE_TRIAL. This requires
-       that the out-lists come from the heatmap alone, because only then
-       Alpha is a rank; the lists of a JV_CANDIDATE_FILE or of the ascent
-       hold alpha-values. */
-    int AlphaMax = Trial > REBUILD_LATE_TRIAL &&
+       with at least REBUILD_LATE_MIN_N nodes it is REBUILD_RANK_LARGE up
+       to trial REBUILD_LATE_TRIAL and REBUILD_RANK_LATE after it. This
+       requires that the out-lists come from the heatmap alone, because
+       only then Alpha is a rank; the lists of a JV_CANDIDATE_FILE or of
+       the ascent hold alpha-values. */
+    int AlphaMax =
         Dimension >= REBUILD_LATE_MIN_N && !LKH3CandidateFileName &&
         HeatmapFileName && HeatmapCandidatesOnly ?
-        REBUILD_RANK_LATE : REBUILD_RANK;
+        (Trial > REBUILD_LATE_TRIAL ? REBUILD_RANK_LATE : REBUILD_RANK_LARGE) :
+        REBUILD_RANK;
 
     if (KickType > 0 && Trial > 1) {
         /* Kick restart: put the best tour into the ring and perturb

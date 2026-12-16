@@ -633,8 +633,10 @@ void SearchMovesWith(Node *t1, Node *t2, long long *G0, long long *Gain,
            They therefore submit moves of positive gain only, in repair
            mode too, and they are used on instances without time windows
            and on instances with both time windows and capacity, but not
-           with time windows alone and not with pickup and delivery. */
-        if (G3 > 0 && !PickupDeliveryUsed &&
+           with time windows alone, and under pickup and delivery only
+           without time windows and capacity (PDTSP). */
+        if (G3 > 0 &&
+            (!PickupDeliveryUsed || (!TimeWindowsUsed && Capacity <= 0)) &&
             (!TimeWindowsUsed || Capacity)) {
             for (t5 = t2; t5 != t3; t5 = t6) {
                 t6 = SUC(t5);

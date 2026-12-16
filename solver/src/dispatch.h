@@ -56,16 +56,18 @@ static void Uppercase(char *S)
 /* Read one complete line of F into the growing buffer *Line (capacity
  * *Cap), with the line ends ReadLine accepts: CR, LF or CR LF. Reading
  * whole lines of any length keeps the tail of a long matrix or comment
- * line from being taken for a keyword line. Returns 1 for a line, 0 at
+ * line from being taken for a keyword line. getc, not fgetc: it reads
+ * from the buffer of the stream without a function call, which matters
+ * for a problem file of several megabytes. Returns 1 for a line, 0 at
  * end of file, -1 on an I/O or allocation failure. */
 static int DispatchReadLine(FILE *F, char **Line, size_t *Cap)
 {
     size_t Len = 0;
     int Ch;
-    while ((Ch = fgetc(F)) != EOF) {
+    while ((Ch = getc(F)) != EOF) {
         if (Ch == '\r' || Ch == '\n') {
             if (Ch == '\r') {
-                Ch = fgetc(F);
+                Ch = getc(F);
                 if (Ch != '\n' && Ch != EOF)
                     ungetc(Ch, F);
             }

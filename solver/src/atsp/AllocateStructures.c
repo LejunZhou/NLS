@@ -35,7 +35,7 @@ void AllocateStructures()
     BetterTour = (int *) calloc(1 + Dimension, sizeof(int));
     SRandom(Seed);
     if (HashingUsed) {
-        HTable = (HashTable *) malloc(sizeof(HashTable));
+        HTable = (HashTable *) calloc(1, sizeof(HashTable));
         HashInitialize((HashTable *) HTable);
         Rand = (unsigned *) malloc((Dimension + 1) * sizeof(unsigned));
         for (i = 1; i <= Dimension; i++)

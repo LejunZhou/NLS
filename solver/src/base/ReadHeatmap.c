@@ -13,6 +13,7 @@
 
 #include "LKH.h"
 #include "ReadHeatmap.h"
+#include "FastRead.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +32,8 @@ static int HDim = 0;    /* Dimension at the time the heatmap was read */
 void ReadHeatmap(void)
 {
     int i, j;
-    FILE *F;
+    char *Text;
+    const char *P;
 
     if (!HeatmapFileName)
         eprintf("HEATMAP_FILE is not specified");
@@ -53,21 +55,24 @@ void ReadHeatmap(void)
     if (!H)
         eprintf("ReadHeatmap: out of memory");
 
-    F = fopen(HeatmapFileName, "r");
-    if (!F)
+    /* The whole file is read into memory; NextNumber converts each
+       number to the value that fscanf(F, "%lf", ...) gives. */
+    Text = ReadWholeFile(HeatmapFileName);
+    if (!Text)
         eprintf("Cannot open HEATMAP_FILE: \"%s\"", HeatmapFileName);
+    P = Text;
 
     /* Row i holds the scores of the arcs that leave node i. */
     for (i = 1; i <= HDim; i++) {
         for (j = 1; j <= HDim; j++) {
-            if (fscanf(F, "%lf", &H[(size_t)i * (HDim + 1) + j]) != 1)
+            if (!NextNumber(&P, &H[(size_t)i * (HDim + 1) + j]))
                 eprintf("HEATMAP_FILE: number expected in row %d, column %d "
                         "(the heatmap needs %d rows of %d numbers)",
                         i, j, HDim, HDim);
         }
     }
 
-    fclose(F);
+    free(Text);
     if (TraceLevel >= 1)
         printff("done\n");
 }

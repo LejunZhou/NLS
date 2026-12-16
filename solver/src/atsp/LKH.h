@@ -345,6 +345,7 @@ void CreateCandidateSet(void);
 void eprintf(const char *fmt, ...);
 int FixedCandidates(Node * N);
 long long FindTour(void);
+long long MergeWithBestTourIPT(long long Cost1);
 int Forbidden(Node * Na, Node * Nb);
 char *FullName(char * Name, long long Cost);
 int fscanint(FILE *f, int *v);
@@ -397,6 +398,7 @@ void BeginChain(void);
 int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
                          long long *Gain, long long *Delta);
 void BuildInCandidates(void);
+int NoFixedEdges(void);
 void NonSequentialMove(Node *t1, Node *t2, long long *G0, long long *Gain);
 void RankAfterPop(void);
 void RankAfterPush(void);

@@ -56,6 +56,24 @@ static int CmpInArcs(const void *a, const void *b)
     return x->To->Id < y->To->Id ? -1 : 1;
 }
 
+/* TopInsertIn: as TopInsertOut in GenerateHeatmapCandidates.c, for the
+ * arcs that enter one node. */
+static void TopInsertIn(InArc *Best, int *Count, int K, const InArc *A)
+{
+    int j = *Count;
+    if (j == K) {
+        if (CmpInArcs(A, &Best[K - 1]) >= 0)
+            return;
+        j = K - 1;
+    } else
+        (*Count)++;
+    while (j > 0 && CmpInArcs(A, &Best[j - 1]) < 0) {
+        Best[j] = Best[j - 1];
+        j--;
+    }
+    Best[j] = *A;
+}
+
 /* Order of an in-list that is the transpose of the out-lists: lower
  * Alpha first, then lower cost, then lower node number of the tail. */
 static int CmpAlphaCost(const void *a, const void *b)
@@ -78,6 +96,80 @@ void BuildInCandidates()
     /* ReadLKH3Candidates has built the in-lists from the candidate file. */
     if (LKH3CandidateFileName)
         return;
+
+    if (HeatmapFileName && NoFixedEdges()) {
+        /* Without fixed edges no filter applies, and one pass over the
+           rows of the heatmap offers every arc x->y to the best
+           IN_LIST_SIZE of column y (TopInsertIn). This gives the lists of
+           the column-by-column build below. A column with a NaN score is
+           built as below. */
+        InArc *Best = (InArc *) malloc((size_t) (Dimension + 1) *
+                                       IN_LIST_SIZE * sizeof(InArc));
+        int *Cnt = (int *) calloc(Dimension + 1, sizeof(int));
+        char *NaN = (char *) calloc(Dimension + 1, 1);
+        int j, k, m, AnyNaN = 0;
+        InArc A;
+        if (!Best || !Cnt || !NaN)
+            eprintf("BuildInCandidates: out of memory");
+        for (j = 1; j <= Dimension; j++) {
+            x = &NodeSet[j];
+            for (i = 1; i <= Dimension; i++) {
+                if (i == j)
+                    continue;
+                A.To = x;
+                A.Score = HeatmapScore(j, i);
+                if (A.Score != A.Score) {
+                    NaN[i] = AnyNaN = 1;
+                    continue;
+                }
+                A.Cost = (int) Distance(x, &NodeSet[i]);
+                TopInsertIn(&Best[(size_t) i * IN_LIST_SIZE], &Cnt[i],
+                            IN_LIST_SIZE, &A);
+            }
+        }
+        for (i = 1; i <= Dimension; i++) {
+            InArc *Col = &Best[(size_t) i * IN_LIST_SIZE], *All = 0;
+            y = &NodeSet[i];
+            k = Cnt[i];
+            if (NaN[i]) {
+                /* The whole column, sorted. */
+                All = (InArc *) malloc((size_t) Dimension * sizeof(InArc));
+                if (!All)
+                    eprintf("BuildInCandidates: out of memory");
+                for (m = 0, j = 1; j <= Dimension; j++) {
+                    if (j == i)
+                        continue;
+                    x = &NodeSet[j];
+                    All[m].To = x;
+                    All[m].Score = HeatmapScore(x->Id, y->Id);
+                    All[m].Cost = (int) Distance(x, y);
+                    m++;
+                }
+                qsort(All, (size_t) m, sizeof(InArc), CmpInArcs);
+                k = m < IN_LIST_SIZE ? m : IN_LIST_SIZE;
+                Col = All;
+            }
+            if (y->InCandidateSet)
+                free(y->InCandidateSet);
+            y->InCandidateSet =
+                (Candidate *) malloc((k + 1) * sizeof(Candidate));
+            if (!y->InCandidateSet)
+                eprintf("BuildInCandidates: out of memory");
+            for (j = 0; j < k; j++) {
+                E = &y->InCandidateSet[j];
+                E->To = Col[j].To;
+                E->Cost = Col[j].Cost;
+                E->Alpha = j;
+            }
+            y->InCandidateSet[k].To = 0;        /* end of the list */
+            free(All);
+        }
+        free(Best);
+        free(Cnt);
+        free(NaN);
+        (void) AnyNaN;
+        return;
+    }
 
     if (HeatmapFileName) {
         /* Column y of the heatmap, with the filters and the order that

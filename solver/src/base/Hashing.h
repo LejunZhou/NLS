@@ -16,6 +16,11 @@ typedef struct HashTableEntry {
 typedef struct HashTable {
     HashTableEntry Entry[HashTableSize];
     int Count; /* Number of occupied entries */
+    /* The indices of the occupied entries, so that HashInitialize can
+       empty a used table without writing all entries. Magic marks a
+       table that HashInitialize has emptied completely once. */
+    int Used[HashTableSize];
+    unsigned Magic;
 } HashTable;
 
 void HashInitialize(HashTable * T);
