@@ -60,7 +60,6 @@ long long LinKernighan()
         }
     }
     Cost = 0;
-    Reversed = 0;
     Hash = 0;
     FirstActive = LastActive = 0;
     Moves = 0;
@@ -219,8 +218,6 @@ long long LinKernighan()
     if (HashingUsed && !HashSearch(HTable, Hash, Cost))
         HashInsert(HTable, Hash, Cost);
   EndLK:
-    NormalizeNodeList();
-    Reversed = 0;
     /* The route cache of the capacity filter describes the committed
        tour of this descent only; the next restart changes the tour
        without updating it. */

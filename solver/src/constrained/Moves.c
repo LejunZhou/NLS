@@ -609,11 +609,9 @@ void SearchMovesWith(Node *t1, Node *t2, long long *G0, long long *Gain,
                 continue;
             if (RANK_BETWEEN(Rank2, t5->Rank, Rank3))
                 continue;
-            if (*Gain > BestGain || Repair) {
-                SUBMIT_MOVE(CapFilter3(t2, t3, t6, t1, t4, t5, *Gain),
-                            Reconnect3opt(t1, t2, t3, t4, t5, t6),
-                            VIRTUAL3(t1, t4, t3, t6, t5, t2));
-            }
+            SUBMIT_MOVE(CapFilter3(t2, t3, t6, t1, t4, t5, *Gain),
+                        Reconnect3opt(t1, t2, t3, t4, t5, t6),
+                        VIRTUAL3(t1, t4, t3, t6, t5, t2));
         }
 
         /* 3. Patching. G3 is the gain of the split into the cycles
@@ -781,8 +779,8 @@ void SearchMovesWith(Node *t1, Node *t2, long long *G0, long long *Gain,
                     continue;
                 Pos4 = RelPos(w, Rank1);
                 SlotMask = CLOSE5_SLOTS(Pos2, Pos3, Pos4);
-                if (!SlotMask)               /* no close at depth 5 */
-                    continue;           /* gives a tour */
+                if (!SlotMask)  /* no close at depth 5 gives a tour */
+                    continue;
                 GC4 = GC3 - C(w, CH[3]) + C(w, SUC(w));
                 CT[4] = w;
                 CH[4] = SUC(w);
@@ -1061,8 +1059,8 @@ int ChainStep(Node *t1, Node *t2, long long *G0, long long *Delta)
                     continue;
                 Pos4 = RelPos(w, Rank1);
                 SlotMask = CLOSE5_SLOTS(Pos2, Pos3, Pos4);
-                if (!SlotMask)               /* no close at depth 5 */
-                    continue;           /* gives a tour */
+                if (!SlotMask)  /* no close at depth 5 gives a tour */
+                    continue;
                 GC4 = GC3 - C(w, CH[3]) + C(w, SUC(w));
                 CT[4] = w;
                 CH[4] = SUC(w);

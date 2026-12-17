@@ -276,13 +276,13 @@ def read_problem(path):
             p.window.append((earliest, latest))
 
     # Service times: SERVICE_TIME_SECTION has one line per node of the
-    # tour, depot copies included. A nonzero SERVICE_TIME overrides it.
-    # The depot and its copies have service time 0.
+    # file. A nonzero SERVICE_TIME overrides it. The depot and its copies
+    # have service time 0.
     p.service = [None] + [0] * p.size
     if "SERVICE_TIME_SECTION" in sections:
-        lines = _node_lines(sections["SERVICE_TIME_SECTION"], 2, p.size,
+        lines = _node_lines(sections["SERVICE_TIME_SECTION"], 2, n,
                             "SERVICE_TIME_SECTION")
-        for i in range(1, p.size + 1):
+        for i in range(1, n + 1):
             p.service[i] = _integral_time(lines[i][0],
                                           "SERVICE_TIME_SECTION")
     common = _integral_time(spec.get("SERVICE_TIME", "0"), "SERVICE_TIME")

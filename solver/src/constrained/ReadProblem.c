@@ -30,10 +30,10 @@
  * vehicles (TYPE ACVRP) is solved as one tour over the FileDimension nodes
  * of the file and m - 1 copies of the depot. The depot and its copies
  * cut the tour into m routes. Dimension counts the copies.
- * EDGE_WEIGHT_SECTION, DEMAND_SECTION, TIME_WINDOW_SECTION and
- * PICKUP_AND_DELIVERY_SECTION list the FileDimension nodes of the file
- * only; SERVICE_TIME_SECTION has one line for each of the Dimension
- * nodes, the depot copies included.
+ * The sections of the file (EDGE_WEIGHT_SECTION, DEMAND_SECTION,
+ * TIME_WINDOW_SECTION, SERVICE_TIME_SECTION and
+ * PICKUP_AND_DELIVERY_SECTION) list the FileDimension nodes of the file
+ * only.
  *
  * Arc costs must be integers. Time windows and service times are read
  * as reals, but the clock of the penalty is an integer (Penalty.c).
@@ -221,9 +221,9 @@ void ReadProblem()
     if (MTSPDepot > Dimension)
         eprintf("DEPOT_SECTION: depot %d out of range "
                 "(DIMENSION with depot copies = %d)", MTSPDepot, Dimension);
-    /* Only one run is supported. Merging the tours of several runs
-       (MergeTourWithBestTour) addresses the nodes of LKH's transformed
-       instance, which do not exist here. */
+    /* Only one run is supported. LKH merges the tours of several runs
+       on the nodes of its transformed instance, which do not exist
+       here. */
     if (Runs > 1)
         eprintf("RUNS must be 1 (got %d)", Runs);
     /* Several vehicles need copies of the depot, and those are
@@ -240,10 +240,6 @@ void ReadProblem()
                 "declares %d)", Dimension - FileDimension + 1, Salesmen);
     Depot = &NodeSet[MTSPDepot];
     Depot->DepotId = 1;
-    for (i = Dim + 1; i <= DimensionSaved; i++)
-        NodeSet[i].DepotId = i - Dim + 1;
-    /* Dim equals DimensionSaved (CreateNodes), so the loop above has
-       no iterations; the depot copies of an ACVRP are numbered below. */
     if (ProblemType == ACVRP) {
         /* The depot copies FileDimension+1..Dimension get the depot numbers
            2..Salesmen. */
@@ -334,27 +330,6 @@ void ReadProblem()
     for (i = 1; i <= Dim; i++)
         if (NodeSet[i].DepotId)
             NodeSet[i].ServiceTime = 0;
-    if (CostMatrix == 0 && Dimension <= MaxMatrixDimension &&
-        Distance != 0 && Distance != Distance_EXPLICIT &&
-        Distance != Distance_ATSP && Distance != Distance_FULL_MATRIX) {
-        Node *Ni, *Nj;
-        CostMatrix =
-            (int *) calloc((size_t) Dim * (Dim - 1) / 2, sizeof(int));
-        Ni = FirstNode->Suc;
-        do {
-            Ni->C =
-                &CostMatrix[(size_t) (Ni->Id - 1) * (Ni->Id - 2) / 2] - 1;
-            if (Ni->Id <= Dim)
-                for (Nj = FirstNode; Nj != Ni; Nj = Nj->Suc)
-                    Ni->C[Nj->Id] = Fixed(Ni, Nj) ? 0 : Distance(Ni, Nj);
-            else
-                for (Nj = FirstNode; Nj != Ni; Nj = Nj->Suc)
-                    Ni->C[Nj->Id] = 0;
-        }
-        while ((Ni = Ni->Suc) != FirstNode);
-        c = 0;
-        WeightType = EXPLICIT;
-    }
     C = WeightType == EXPLICIT ? C_EXPLICIT : C_FUNCTION;
     D = WeightType == EXPLICIT ? D_EXPLICIT : D_FUNCTION;
     /* The search reads arc costs through the inline function SearchCost
@@ -380,21 +355,19 @@ void ReadProblem()
        in an int makes the time-window walks keep their double
        arithmetic and, under time windows, switches the capacity filter
        off. With integral time data the tours are the same. */
-    if (CostMatrix) {
-        int *CostScaled =
-            (int *) calloc((size_t) Dimension * Dimension, sizeof(int));
-        for (i = 1; i <= Dimension; i++) {
-            Node *N = &NodeSet[i];
-            N->CS = &CostScaled[(size_t) (N->Id - 1) * Dimension] - 1;
-            for (j = 1; j <= Dimension; j++) {
-                long long Scaled = (long long) N->C[j] * Precision;
-                if (j != i && (Scaled > INT_MAX || Scaled < INT_MIN))
-                    eprintf("EDGE_WEIGHT_SECTION: the cost %d of arc "
-                            "(%d, %d) is too large: cost * PRECISION "
-                            "(PRECISION = %d) must lie within [%d, %d]",
-                            N->C[j], i, j, Precision, INT_MIN, INT_MAX);
-                N->CS[j] = (int) Scaled;
-            }
+    int *CostScaled =
+        (int *) calloc((size_t) Dimension * Dimension, sizeof(int));
+    for (i = 1; i <= Dimension; i++) {
+        Node *N = &NodeSet[i];
+        N->CS = &CostScaled[(size_t) (N->Id - 1) * Dimension] - 1;
+        for (j = 1; j <= Dimension; j++) {
+            long long Scaled = (long long) N->C[j] * Precision;
+            if (j != i && (Scaled > INT_MAX || Scaled < INT_MIN))
+                eprintf("EDGE_WEIGHT_SECTION: the cost %d of arc "
+                        "(%d, %d) is too large: cost * PRECISION "
+                        "(PRECISION = %d) must lie within [%d, %d]",
+                        N->C[j], i, j, Precision, INT_MIN, INT_MAX);
+            N->CS[j] = (int) Scaled;
         }
     }
     if (TraceLevel >= 1) {
@@ -706,7 +679,8 @@ static void Read_SERVICE_TIME()
 }
 
 /* SERVICE_TIME_SECTION holds one line "Id ServiceTime" for each of the
- * Dim nodes. Dim counts the depot copies. */
+ * FileDimension nodes of the problem file. Depot copies have no line:
+ * like the depot, they have service time 0 (ReadProblem). */
 static void Read_SERVICE_TIME_SECTION()
 {
     int Id, i;
@@ -714,9 +688,8 @@ static void Read_SERVICE_TIME_SECTION()
     CheckSpecificationPart();
     if (!FirstNode)
         CreateNodes();
-    for (i = 1; i <= Dim; i++) {
-        if (!fscanint(ProblemFile, &Id) ||
-            Id < 1 || Id > Dim)
+    for (i = 1; i <= FileDimension; i++) {
+        if (!fscanint(ProblemFile, &Id) || Id < 1 || Id > FileDimension)
             eprintf("SERVICE_TIME_SECTION: Node number out of range");
         /* "!= 1" also catches the end of the file, where fscanf
            returns EOF (-1). */
@@ -787,7 +760,7 @@ static void Read_TIME_WINDOW_SECTION()
             eprintf("TIME_WINDOW_SECTION: Earliest > Latest for node %d",
                     N->Id);
     }
-    if (Sentinels)
+    if (Sentinels && TraceLevel >= 1)
         printff("TIME_WINDOW_SECTION: %d node(s) with Latest == 1000000 "
                 "have no deadline (LKH-AMZ convention); a real deadline "
                 "must not have this value\n", Sentinels);

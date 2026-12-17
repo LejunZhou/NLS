@@ -925,6 +925,31 @@ def check_robustness(suite):
                     "still printed" % label, run.result == (5, 5),
                     run.output())
 
+    # At TRACE_LEVEL 0 standard output holds the result line only, also
+    # for a file whose time windows use the latest time 1000000 ("no
+    # deadline"); the solver mentions that convention at TRACE_LEVEL 1.
+    windows = ["TIME_WINDOW_SECTION"] + \
+        ["%d 0 1000000" % i for i in range(1, 6)]
+    end = ring.index("EOF")
+    write_lines(os.path.join(work, "open.atsp"),
+                as_tsptw(ring[:end]) + windows + ["EOF"])
+    for level in (0, 1):
+        write_lines(os.path.join(work, "run.par"),
+                    parameter_lines("open.atsp", "uniform.heat", "open.tour",
+                                    extra=["TRACE_LEVEL = %d" % level]))
+        run = suite.solve(work, "run.par")
+        if level == 0:
+            suite.check("latest time 1000000, TRACE_LEVEL = 0: standard "
+                        "output is the result line only",
+                        run.code == 0 and run.result == (5, 5) and
+                        len(run.stdout.strip().splitlines()) == 1,
+                        run.output())
+        else:
+            suite.check("latest time 1000000, TRACE_LEVEL = 1: the "
+                        "no-deadline convention is mentioned",
+                        run.code == 0 and "Latest == 1000000" in run.stdout,
+                        run.output())
+
     # The marks of a move chain are stamped with a counter. It must be
     # unsigned and the marks must be cleared when it wraps; a run cannot
     # show this, because the counter wraps after about four billion

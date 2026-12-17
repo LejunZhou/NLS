@@ -148,8 +148,7 @@ static void RepairOverload(void)
         if ((Load += N->Demand) > Capacity) {
             /* B = the depot node that ends this route */
             for (B = N; B->DepotId == 0; B = B->Suc)
-                if (B == Depot)
-                    break;
+                ;
             if (B == Depot)             /* last route: nothing to move */
                 break;
             /* take B out and put it back between PRED(N) and N */

@@ -39,34 +39,14 @@ int main(int argc, char *argv[])
     StartTime = LastTime = GetTime();
     MaxMatrixDimension = 20000;
     ReadProblem();
-    if (CTSPTransform && GTSPSets > 1) {
-        /* CTSP transform */
-        int i, j;
-        Node *From, *To;
-        MM = INT_MAX / GTSPSets / Precision;
-        for (i = 1; i <= DimensionSaved; i++) {
-            From = &NodeSet[i];
-            for (j = 1; j <= DimensionSaved; j++) {
-                if (i == j)
-                    continue;
-                To = &NodeSet[j];
-                if (From->MyCluster != To->MyCluster)
-                    From->C[j] += MM;
-            }
-        }
-    }
     if (HeatmapFileName)
         ReadHeatmap();
     AllocateStructures();
     CreateCandidateSet();
     InitializeStatistics();
 
-    /* Norm is 0 here if no ascent has run (the candidates come from a
-       heatmap or a candidate file) or if the ascent ended in a 1-tree
-       that is a tour. LKH takes that tour as the solution and stops;
-       here the search runs in every case, so the best cost starts
-       unset. */
-    Norm = 9999;
+    /* LKH stops here if the ascent ended in a 1-tree that is a tour;
+       here the search runs in every case. */
     BestCost = LLONG_MAX;
     BestPenalty = CurrentPenalty = LLONG_MAX;
 
@@ -80,9 +60,6 @@ int main(int argc, char *argv[])
             break;
         }
         Cost = FindTour();    /* using the Lin-Kernighan heuristic */
-        if (MergingUsed && Run > 1 && Cost != BestCost - GTSPSets * MM)
-            Cost = MergeTourWithBestTour();
-        Cost -= GTSPSets * MM;
         CurrentPenalty = PenaltyMultiplier * CurrentPenalty + Cost;
         if (CurrentPenalty < BestPenalty ||
             (CurrentPenalty == BestPenalty && Cost < BestCost)) {

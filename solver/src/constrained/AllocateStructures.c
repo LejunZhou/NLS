@@ -7,8 +7,7 @@
  *
  * MoveStack is the undo stack of the search. Every move that is applied
  * to the tour pushes one record that names the arcs it removed, and
- * RestoreTour undoes the moves in reverse order. SwapStack, the undo
- * stack of LKH's 2-opt flips, is allocated but not used.
+ * RestoreTour undoes the moves in reverse order.
  */
 
 #include "Segment.h"
@@ -29,7 +28,6 @@ void AllocateStructures()
     Free(BetterTour);
     Free(HTable);
     Free(Rand);
-    Free(SwapStack);
     Free(MoveStack);
 
     HeapMake(Dimension);
@@ -44,8 +42,6 @@ void AllocateStructures()
             Rand[i] = Random();
     }
     SRandom(Seed);
-    SwapStack = (SwapRecord *)
-        malloc(6 * MoveType * sizeof(SwapRecord));
     /* Room for the longest chain of uncommitted moves: LinKernighan
        chains at most MAX_CHAIN_STEPS steps of one record each, and the
        attempt to close the chain adds a few more. */

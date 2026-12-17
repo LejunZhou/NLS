@@ -111,9 +111,9 @@ void ReadProblem()
     if (MTSPDepot > Dimension)
         eprintf("DEPOT: node %d out of range (DIMENSION = %d)",
                 MTSPDepot, Dimension);
-    /* Only one run is supported. Merging the tours of several runs
-       (MergeTourWithBestTour) addresses the nodes of LKH's transformed
-       instance, which do not exist here. */
+    /* Only one run is supported. LKH merges the tours of several runs
+       on the nodes of its transformed instance, which do not exist
+       here. */
     if (Runs > 1)
         eprintf("RUNS must be 1 (got %d)", Runs);
     Depot = &NodeSet[MTSPDepot];
@@ -138,21 +138,19 @@ void ReadProblem()
        diagonal is not the cost of an arc and is never read by the
        search: it is not tested, so that a file may hold any marker
        there, and it is stored truncated to an int. */
-    if (CostMatrix) {
-        int *CostScaled =
-            (int *) calloc((size_t) Dimension * Dimension, sizeof(int));
-        for (i = 1; i <= Dimension; i++) {
-            Node *N = &NodeSet[i];
-            N->CS = &CostScaled[(size_t) (N->Id - 1) * Dimension] - 1;
-            for (j = 1; j <= Dimension; j++) {
-                long long Scaled = (long long) N->C[j] * Precision;
-                if (j != i && (Scaled > INT_MAX || Scaled < INT_MIN))
-                    eprintf("EDGE_WEIGHT_SECTION: the cost %d of arc "
-                            "(%d, %d) is too large: cost * PRECISION "
-                            "(PRECISION = %d) must lie within [%d, %d]",
-                            N->C[j], i, j, Precision, INT_MIN, INT_MAX);
-                N->CS[j] = (int) Scaled;
-            }
+    int *CostScaled =
+        (int *) calloc((size_t) Dimension * Dimension, sizeof(int));
+    for (i = 1; i <= Dimension; i++) {
+        Node *N = &NodeSet[i];
+        N->CS = &CostScaled[(size_t) (N->Id - 1) * Dimension] - 1;
+        for (j = 1; j <= Dimension; j++) {
+            long long Scaled = (long long) N->C[j] * Precision;
+            if (j != i && (Scaled > INT_MAX || Scaled < INT_MIN))
+                eprintf("EDGE_WEIGHT_SECTION: the cost %d of arc "
+                        "(%d, %d) is too large: cost * PRECISION "
+                        "(PRECISION = %d) must lie within [%d, %d]",
+                        N->C[j], i, j, Precision, INT_MIN, INT_MAX);
+            N->CS[j] = (int) Scaled;
         }
     }
     /* PI_FILE: node potentials for the search. The file holds the
@@ -171,8 +169,6 @@ void ReadProblem()
     if (PiFileName) {
         FILE *PF;
         int n2, id, po, pi_;
-        if (!CostMatrix)
-            eprintf("PI_FILE requires an explicit cost matrix");
         if (!(PF = fopen(PiFileName, "r")))
             eprintf("Cannot open PI_FILE: \"%s\"", PiFileName);
         if (fscanf(PF, "%d", &n2) != 1 || n2 != Dimension)

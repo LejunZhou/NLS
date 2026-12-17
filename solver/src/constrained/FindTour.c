@@ -79,7 +79,6 @@ long long FindTour()
 
     long long Cost;
     Node *t;
-    int i;
     double EntryTime = GetTime();
 
     t = FirstNode;
@@ -105,11 +104,7 @@ long long FindTour()
             break;
         }
         /* Choose FirstNode at random */
-        if (Dimension == DimensionSaved)
-            FirstNode = &NodeSet[1 + Random() % Dimension];
-        else
-            for (i = Random() % Dimension; i > 0; i--)
-                FirstNode = FirstNode->Suc;
+        FirstNode = &NodeSet[1 + Random() % Dimension];
         ChooseInitialTour();
         Cost = LinKernighan();
         if (Trial > 1 && FirstNode->BestSuc && BetterCost < LLONG_MAX)
@@ -141,7 +136,7 @@ long long FindTour()
         }
     }
     t = FirstNode;
-    if (Norm == 0 || MaxTrials == 0 || !t->BestSuc) {
+    if (MaxTrials == 0 || !t->BestSuc) {
         do
             t = t->BestSuc = t->Suc;
         while (t != FirstNode);

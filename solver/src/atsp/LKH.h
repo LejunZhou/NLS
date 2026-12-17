@@ -193,7 +193,6 @@ extern long long BetterCost;    /* Cost of the tour stored in BetterTour */
 extern int *BetterTour;         /* Table containing the currently best tour
                                    in a run */
 extern int *CostMatrix;         /* Cost matrix */
-extern long long CurrentGain;   /* Used by ../base/MergeWithTour.c */
 extern long long CurrentPenalty;        /* Penalty of the current tour: 0
                                            during FindTour, which sets it.
                                            After the run ../base/LKHmain.c
@@ -212,10 +211,7 @@ extern double Excess;          /* Maximum alpha-value allowed for any
 extern Node *FirstActive, *LastActive; /* First and last node in the list
                                           of "active" nodes */
 extern Node *FirstNode;        /* First node in the list of nodes */
-extern int CTSPTransform; /* Parameter CTSP_TRANSFORM; without effect,
-                             because GTSPSets is 0 */
-extern int GTSPSets;   /* Number of clusters in a GTSP instance: always 0.
-                          Read by ../base/LKHmain.c */
+extern int CTSPTransform; /* Parameter CTSP_TRANSFORM; without effect */
 extern unsigned Hash;  /* Hash value corresponding to the current tour */
 extern Node **Heap;    /* Heap used for computing minimum spanning trees */
 extern HashTable *HTable;      /* Hash table used for storing tours */
@@ -227,15 +223,13 @@ extern double LowerBound;      /* Lower bound found by the ascent */
 extern int M;          /* Largest arc cost of the problem file. Read only
                           by Distance_ATSP of ../base, which is never
                           called */
-extern long long MM;    /* The MM-value is used when transforming a CTSP-
-                           instance to an ATSP-instance */
 extern int MaxCandidates;      /* Maximum number of candidate edges to be
                                   associated with each node */
 extern int MaxMatrixDimension; /* Set by ../base/LKHmain.c; not used by
                                   this core: the size of the cost matrix
                                   is not limited */
 extern int MaxTrials;  /* Maximum number of trials in each run */
-extern int MergingUsed;        /* Specifies whether merging is used */
+extern int MergingUsed;        /* Parameter MERGING; without effect */
 extern Node *NodeSet;  /* Array of all nodes */
 extern int Norm;       /* Measure of a 1-tree's discrepancy from a tour */
 extern int PenaltyMultiplier;  /* Parameter PENALTY_MULTIPLIER, used by
@@ -357,12 +351,8 @@ int IsCandidate(const Node * ta, const Node * tb);
 int IsPossibleCandidate(Node * From, Node * To);
 void KSwapKick(int K);
 long long LinKernighan(void);
-long long MergeTourWithBestTour(void);
-long long MergeWithTour(void);
 long long Minimum1TreeCost(int Sparse);
 void MinimumSpanningTree(int Sparse);
-void NormalizeNodeList(void);
-long long Penalty(void);        /* Called by ../base/MergeWithTour.c */
 long long TotalTWViolation(int *num_violation); /* ../base/WriteTour.c */
 void PrepareKicking(void);
 void printff(const char * fmt, ...);

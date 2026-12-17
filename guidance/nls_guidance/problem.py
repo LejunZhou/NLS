@@ -247,14 +247,9 @@ def read_problem(path: PathLike) -> Problem:
 
     service_times = None
     if "SERVICE_TIME_SECTION" in sections:
-        count = n + vehicles - 1
-        table = numbers("SERVICE_TIME_SECTION", 2 * count,
-                        f"{count} lines 'node time'", whole=False).reshape(count, 2)
-        order = np.argsort(table[:, 0])
-        if not np.array_equal(table[order, 0], np.arange(1, count + 1)):
-            raise fail(f"SERVICE_TIME_SECTION must have exactly one line for "
-                       f"each of the nodes 1 to {count}")
-        service_times = table[order, 1][:n].copy()
+        table = numbers("SERVICE_TIME_SECTION", 2 * n,
+                        f"{n} lines 'node time'", whole=False).reshape(n, 2)
+        service_times = per_node(table, "SERVICE_TIME_SECTION")[:, 0].copy()
     if "SERVICE_TIME" in spec:
         try:
             common = float(spec["SERVICE_TIME"])

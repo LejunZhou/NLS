@@ -9,8 +9,8 @@
  * MergeWithBestTourIPT merges the current tour T1 (the Suc ring, cost
  * Cost1) with the best tour T2 (the BestSuc fields) by iterative partial
  * transcription (Mobius et al., 1999). It is adapted from MergeWithTour
- * of LKH-AMZ (MergeWithTour.c in this directory, which corresponds to
- * MergeWithTourIPT of LKH-3): the same transcription loop, written for
+ * of LKH-AMZ (MergeWithTour.c, which corresponds to MergeWithTourIPT of
+ * LKH-3): the same transcription loop, written for
  * directed tours and with arrays in place of node fields.
  *
  * Nodes whose predecessor and successor agree in both tours are

@@ -84,7 +84,7 @@ long long FindTour()
         }
     }
     t = FirstNode;
-    if (Norm == 0 || MaxTrials == 0 || !t->BestSuc) {
+    if (MaxTrials == 0 || !t->BestSuc) {
         do
             t = t->BestSuc = t->Suc;
         while (t != FirstNode);

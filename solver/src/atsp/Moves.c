@@ -833,16 +833,10 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
  * cycles C1 = t2..t3 and C2 = t4..t1, with gain G3. The cycles are
  * joined again by removing one arc of each, t5->t6 of C1 and t7->t8 of
  * C2, and adding t5->t8 and t7->t6. Every such pair of arcs gives one
- * tour. Two families of pairs are tried:
- *
- *   - if G3 > 0 (the rule of Gain23: only a split with positive gain is
- *     joined at an arbitrary place): t5 walks along C1 from t2, and t8
- *     is taken from the out-list of t5; then t7 walks along C2 from t4,
- *     and t6 is taken from the out-list of t7. Each walk visits at most
- *     NONSEQ_WALK_MAX positions;
- *   - whatever the sign of G3: the four pairs in which t5->t6 is the arc
- *     into PRED(t3) or the arc out of SUC(t2), and t7->t8 is the arc
- *     into PRED(t1) or the arc out of SUC(t4).
+ * tour. As in Gain23, only a split with positive gain G3 is joined:
+ * t5 walks along C1 from t2, and t8 is taken from the out-list of t5;
+ * then t7 walks along C2 from t4, and t6 is taken from the out-list of
+ * t7. Each walk visits at most NONSEQ_WALK_MAX positions.
  *
  * The first exchange with positive gain is executed (Reconnect4opt) and
  * submitted to Improvement. If it is accepted, the function returns with
@@ -851,10 +845,10 @@ int BestDirected5OptMove(Node **Anchor, int View, long long *G0,
  */
 void NonSequentialMove(Node *t1, Node *t2, long long *G0, long long *Gain)
 {
-    Node *t3, *t4, *t5, *t6, *t7, *t8, *t6Old = 0, *t7Old = 0;
+    Node *t3, *t4, *t5, *t6, *t7, *t8;
     Candidate *Nt1, *Ng;
     long long G1, G3, G4;
-    int Case56, Case78, Walked;
+    int Walked;
 
     /* For each t4 in the out-list of t1, the second removed arc is
        t3->t4 and the first added arc is the candidate arc t1->t4. */
@@ -876,92 +870,51 @@ void NonSequentialMove(Node *t1, Node *t2, long long *G0, long long *Gain)
            other cycle, C2 = t4..t1. */
         G3 = G1 - C(t3, t2);
 
-        /* A split with positive gain is joined at an arbitrary place. A
-           node lies on C1 exactly when it lies on the path from t2 to t3
-           of the tour as it was before the split. */
-        if (G3 > 0) {
-            /* First walk: t5->t6 runs over the arcs of C1, from t2 on.
-               t8 comes from the out-list of t5, so that the added arc
-               t5->t8 is a candidate arc. */
-            Walked = 0;
-            for (t5 = t2; t5 != t3; t5 = t6) {
-                if (++Walked > NONSEQ_WALK_MAX)
-                    break;
-                t6 = SUC(t5);
-                G4 = G3 + C(t5, t6);
-                for (Ng = t5->CandidateSet; (t8 = Ng->To); Ng++) {
-                    /* t8 must lie on C2, and t8 == t4 would remove the
-                       arc t3->t4 a second time. */
-                    if (t8 == t4 || ON_PATH(t2, t8, t3))
-                        continue;
-                    t7 = t8->Pred;
-                    *Gain = G4 + C(t7, t8) - C(t5, t8) - C(t7, t6);
-                    if (*Gain > 0) {
-                        Reconnect4opt(t1, t2, t3, t4, t5, t6, t7, t8);
-                        if (Improvement(Gain, t1, t2))
-                            return;
-                    }
-                }
-            }
-            /* Second walk: t7->t8 runs over the arcs of C2, from t4 on.
-               t6 comes from the out-list of t7, so that the added arc
-               t7->t6 is a candidate arc. */
-            Walked = 0;
-            for (t7 = t4; t7 != t1; t7 = t8) {
-                if (++Walked > NONSEQ_WALK_MAX)
-                    break;
-                t8 = SUC(t7);
-                G4 = G3 + C(t7, t8);
-                for (Ng = t7->CandidateSet; (t6 = Ng->To); Ng++) {
-                    /* t6 must lie on C1, and t6 == t2 would remove the
-                       arc t1->t2 a second time. */
-                    if (t6 == t2 || !ON_PATH(t2, t6, t3))
-                        continue;
-                    t5 = t6->Pred;
-                    *Gain = G4 + C(t5, t6) - C(t5, t8) - C(t7, t6);
-                    if (*Gain > 0) {
-                        Reconnect4opt(t1, t2, t3, t4, t5, t6, t7, t8);
-                        if (Improvement(Gain, t1, t2))
-                            return;
-                    }
+        /* Only a split with positive gain is joined. */
+        if (G3 <= 0)
+            continue;
+
+        /* First walk: t5->t6 runs over the arcs of C1, from t2 on.
+           t8 comes from the out-list of t5, so that the added arc
+           t5->t8 is a candidate arc. A node lies on C1 exactly when it
+           lies on the path from t2 to t3 of the tour as it was before
+           the split. */
+        Walked = 0;
+        for (t5 = t2; t5 != t3; t5 = t6) {
+            if (++Walked > NONSEQ_WALK_MAX)
+                break;
+            t6 = SUC(t5);
+            G4 = G3 + C(t5, t6);
+            for (Ng = t5->CandidateSet; (t8 = Ng->To); Ng++) {
+                /* t8 must lie on C2, and t8 == t4 would remove the
+                   arc t3->t4 a second time. */
+                if (t8 == t4 || ON_PATH(t2, t8, t3))
+                    continue;
+                t7 = t8->Pred;
+                *Gain = G4 + C(t7, t8) - C(t5, t8) - C(t7, t6);
+                if (*Gain > 0) {
+                    Reconnect4opt(t1, t2, t3, t4, t5, t6, t7, t8);
+                    if (Improvement(Gain, t1, t2))
+                        return;
                 }
             }
         }
-
-        /* Whatever the sign of G3, try the four joins near the split
-           points. Each cycle needs at least three nodes, so that the
-           two arcs considered on it lie on it. */
-        if (t3 == t2->Suc || t4->Suc == t1)
-            continue;
-        for (Case56 = 1; Case56 <= 2; Case56++) {
-            if (Case56 == 1) {
-                /* t5->t6 is the arc into PRED(t3). */
-                t6 = t3->Pred;
+        /* Second walk: t7->t8 runs over the arcs of C2, from t4 on.
+           t6 comes from the out-list of t7, so that the added arc
+           t7->t6 is a candidate arc. */
+        Walked = 0;
+        for (t7 = t4; t7 != t1; t7 = t8) {
+            if (++Walked > NONSEQ_WALK_MAX)
+                break;
+            t8 = SUC(t7);
+            G4 = G3 + C(t7, t8);
+            for (Ng = t7->CandidateSet; (t6 = Ng->To); Ng++) {
+                /* t6 must lie on C1, and t6 == t2 would remove the
+                   arc t1->t2 a second time. */
+                if (t6 == t2 || !ON_PATH(t2, t6, t3))
+                    continue;
                 t5 = t6->Pred;
-                t6Old = t6;
-            } else {
-                /* t5->t6 is the arc out of SUC(t2). */
-                t5 = t2->Suc;
-                t6 = t5->Suc;
-                if (t6 == t6Old)    /* the same arc as in case 1 */
-                    break;
-            }
-            G4 = G3 + C(t5, t6);
-            for (Case78 = 1; Case78 <= 2; Case78++) {
-                if (Case78 == 1) {
-                    /* t7->t8 is the arc into PRED(t1). */
-                    t8 = t1->Pred;
-                    t7 = t8->Pred;
-                    t7Old = t7;
-                } else {
-                    /* t7->t8 is the arc out of SUC(t4). */
-                    t7 = t4->Suc;
-                    t8 = t7->Suc;
-                    if (t7 == t7Old)    /* the same arc as in case 1 */
-                        break;
-                }
-                /* Gain of the complete 4-exchange. */
-                *Gain = G4 + C(t7, t8) - C(t5, t8) - C(t7, t6);
+                *Gain = G4 + C(t5, t6) - C(t5, t8) - C(t7, t6);
                 if (*Gain > 0) {
                     Reconnect4opt(t1, t2, t3, t4, t5, t6, t7, t8);
                     if (Improvement(Gain, t1, t2))

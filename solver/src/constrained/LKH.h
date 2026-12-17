@@ -195,7 +195,8 @@ struct ZoneConstraint {
     int Type;
 };
 
-/* The SwapRecord structure is used to record 2-opt moves (swaps) */
+/* The SwapRecord of LKH is the type of a variable that ../base/LKH.c
+   defines. This core does not use it. */
 
 struct SwapRecord {
     Node *t1, *t2, *t3, *t4;    /* The 4 nodes involved in a 2-opt move */
@@ -250,7 +251,7 @@ extern Cluster *FirstCluster, *LastCluster;
 extern SuperCluster *FirstSuperCluster, *LastSuperCluster;
 extern SuperSuperCluster *FirstSuperSuperCluster, *LastSuperSuperCluster;
 extern Node *FirstNode;        /* First node in the list of nodes */
-extern int CTSPTransform; /* Specifies whether the CTSP transform is used */
+extern int CTSPTransform; /* Parameter CTSP_TRANSFORM; without effect */
 extern int GTSPSets;   /* Specifies the number of clusters in a GTSP instance */
 extern int SuperGTSPSets;   /* Specifies the number of super clusters */
 extern int SuperSuperGTSPSets; /* Specifies the number of
@@ -268,8 +269,6 @@ extern double LowerBound;      /* Lower bound found by the ascent */
 extern int M;          /* Largest arc cost of the problem file. Read only
                           by Distance_ATSP of ../base, which is never
                           called */
-extern long long MM;    /* The MM-value is used when transforming a CTSP-
-                           instance to an ATSP-instance */
 extern int MaxCandidates;      /* Maximum number of candidate edges to be
                                   associated with each node */
 extern int MaxMatrixDimension; /* Set by ../base/LKHmain.c. It does not
@@ -278,7 +277,7 @@ extern int MaxMatrixDimension; /* Set by ../base/LKHmain.c. It does not
 extern int MaxTrials;  /* Maximum number of trials in each run */
 extern int KeptMoves;  /* Number of records at the bottom of MoveStack
                           that RestoreTour keeps */
-extern int MergingUsed;        /* Specifies whether merging is used */
+extern int MergingUsed;        /* Parameter MERGING; without effect */
 extern int MoveType;   /* Specifies the sequential move type to be used
                           in local search. A value K >= 2 signifies
                           that a k-opt moves are tried for k <= K */
@@ -300,7 +299,6 @@ extern double ServiceTime;     /* Service time for a CVRP instance */
 extern double StartTime;       /* Time when execution starts */
 extern int Subgradient;        /* Specifies whether the Pi-values should be
                                   determined by subgradient optimization */
-extern SwapRecord *SwapStack;  /* Stack of SwapRecords */
 extern int Swaps;      /* Number of swaps made during a tentative move */
 extern double TimeLimit;    /* The time limit in seconds */
 extern int TourFileError;   /* Set by WriteTour if the tour file could
@@ -435,11 +433,8 @@ int IsCandidate(const Node * ta, const Node * tb);
 int IsPossibleCandidate(Node * From, Node * To);
 void KSwapKick(int K);
 long long LinKernighan(void);
-long long MergeTourWithBestTour(void);
-long long MergeWithTour(void);
 long long Minimum1TreeCost(int Sparse);
 void MinimumSpanningTree(int Sparse);
-void NormalizeNodeList(void);
 long long Penalty(void);
 long long TotalTWViolation(int *num_violation);
 void PrepareKicking(void);

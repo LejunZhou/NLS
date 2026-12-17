@@ -151,12 +151,8 @@
  * P = PENALTY_MULTIPLIER * penalty + cost.
  * Default: 1500
  *
- * CTSP_TRANSFORM = { YES | NO }
- * Specifies whether the CTSP transform is used. It acts only on problem
- * files with GTSP sets.
- * Default: NO
- *
- * MERGING = { YES | NO }, PENALTY = { YES | NO }
+ * CTSP_TRANSFORM = { YES | NO }, MERGING = { YES | NO },
+ * PENALTY = { YES | NO }
  * Accepted, without effect on the search.
  *
  * MOVE_TYPE = <integer>

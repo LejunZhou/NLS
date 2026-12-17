@@ -28,18 +28,8 @@ void CreateCandidateSet()
 
     long long Cost, MaxAlpha;
     Node *Na;
-    int i;
     double EntryTime = GetTime();
 
-    Norm = 9999;
-    if (C == C_EXPLICIT) {
-        Na = FirstNode;
-        do {
-            for (i = 1; i < Na->Id; i++)
-                Na->C[i] *= Precision;
-        }
-        while ((Na = Na->Suc) != FirstNode);
-    }
     if (TraceLevel >= 2)
         printff("Creating candidates ...\n");
     Na = FirstNode;
@@ -82,13 +72,6 @@ void CreateCandidateSet()
                     eprintf("Node %d has no candidates", Na->Id);
             }
         }
-        while ((Na = Na->Suc) != FirstNode);
-    }
-    if (C == C_EXPLICIT) {
-        Na = FirstNode;
-        do
-            for (i = 1; i < Na->Id; i++)
-                Na->C[i] += Na->Pi + NodeSet[i].Pi;
         while ((Na = Na->Suc) != FirstNode);
     }
     if (TraceLevel >= 1) {
