@@ -19,9 +19,10 @@
  *   pickup and delivery  PICKUP_AND_DELIVERY_SECTION
  *
  * A FIXED_EDGES_SECTION is read and then rejected: the search does not
- * support fixed edges. The readers of the set and zone sections of
- * LKH-AMZ (GTSP_SETS, ZONE_PATH_SECTION and so on) are kept, but the
- * search does not evaluate these constraints.
+ * support fixed edges. The set and zone entries of LKH-AMZ (GTSP_SETS,
+ * ZONE_PATH_SECTION and so on, see UnsupportedKeywords) are rejected as
+ * soon as they are met: the search does not evaluate these constraints,
+ * so a tour that ignores them would be reported as feasible.
  *
  * Two things differ from LKH. First, an asymmetric instance is not
  * transformed into a symmetric one with twice the nodes: there is one
@@ -56,29 +57,37 @@ static void Read_EDGE_WEIGHT_FORMAT(void);
 static void Read_EDGE_WEIGHT_SECTION(void);
 static void Read_EDGE_WEIGHT_TYPE(void);
 static void Read_FIXED_EDGES_SECTION(void);
-static void Read_GTSP_SETS(void);
-static void Read_GTSP_SET_SECTION(void);
 static void Read_NAME(void);
 static void Read_PICKUP_AND_DELIVERY_SECTION(void);
 static void Read_SERVICE_TIME(void);
 static void Read_SERVICE_TIME_SECTION(void);
-static void Read_SUPER_GTSP_SETS(void);
-static void Read_SUPER_GTSP_SET_SECTION(void);
-static void Read_SUPER_ZONE_NEIGHBOR_SECTION(void);
-static void Read_SUPER_ZONE_PATH_SECTION(void);
-static void Read_SUPER_ZONE_PRECEDENCE_SECTION(void);
-static void Read_SUPER_SUPER_GTSP_SETS(void);
-static void Read_SUPER_SUPER_GTSP_SET_SECTION(void);
-static void Read_SUPER_SUPER_ZONE_NEIGHBOR_SECTION(void);
-static void Read_SUPER_SUPER_ZONE_PATH_SECTION(void);
-static void Read_SUPER_SUPER_ZONE_PRECEDENCE_SECTION(void);
 static void Read_TIME_WINDOW_SECTION(void);
 static void Read_TYPE(void);
 static void Read_VEHICLES(void);
-static void Read_ZONE_NEIGHBOR_SECTION(void);
-static void Read_ZONE_PATH_SECTION(void);
-static void Read_ZONE_PRECEDENCE_SECTION(void);
-static void Read_ZONE_SECTION(ZoneConstraint ** First, char * SectionName);
+
+/* Entries of LKH-AMZ problem files for constraints that the search does
+   not evaluate. The entry point sends files with them to this core
+   (../dispatch.h), so that they are rejected here with a clear message. */
+static const char *const UnsupportedKeywords[] = {
+    "GTSP_SETS", "GTSP_SET_SECTION",
+    "SUPER_GTSP_SETS", "SUPER_GTSP_SET_SECTION",
+    "SUPER_SUPER_GTSP_SETS", "SUPER_SUPER_GTSP_SET_SECTION",
+    "ZONE_NEIGHBOR_SECTION", "ZONE_PATH_SECTION", "ZONE_PRECEDENCE_SECTION",
+    "SUPER_ZONE_NEIGHBOR_SECTION", "SUPER_ZONE_PATH_SECTION",
+    "SUPER_ZONE_PRECEDENCE_SECTION", "SUPER_SUPER_ZONE_NEIGHBOR_SECTION",
+    "SUPER_SUPER_ZONE_PATH_SECTION", "SUPER_SUPER_ZONE_PRECEDENCE_SECTION"
+};
+
+static int Unsupported(const char *Keyword)
+{
+    size_t i;
+
+    for (i = 0; i < sizeof(UnsupportedKeywords) /
+         sizeof(UnsupportedKeywords[0]); i++)
+        if (!strcmp(Keyword, UnsupportedKeywords[i]))
+            return 1;
+    return 0;
+}
 
 void ReadProblem()
 {
@@ -120,10 +129,6 @@ void ReadProblem()
             break;
         else if (!strcmp(Keyword, "FIXED_EDGES_SECTION"))
             Read_FIXED_EDGES_SECTION();
-        else if (!strcmp(Keyword, "GTSP_SETS"))
-            Read_GTSP_SETS();
-        else if (!strcmp(Keyword, "GTSP_SET_SECTION"))
-            Read_GTSP_SET_SECTION();
         else if (!strcmp(Keyword, "NAME"))
             Read_NAME();
         else if (!strcmp(Keyword, "PICKUP_AND_DELIVERY_SECTION"))
@@ -132,38 +137,15 @@ void ReadProblem()
             Read_SERVICE_TIME();
         else if (!strcmp(Keyword, "SERVICE_TIME_SECTION"))
             Read_SERVICE_TIME_SECTION();
-        else if (!strcmp(Keyword, "SUPER_GTSP_SETS"))
-            Read_SUPER_GTSP_SETS();
-        else if (!strcmp(Keyword, "SUPER_GTSP_SET_SECTION"))
-            Read_SUPER_GTSP_SET_SECTION();
-        else if (!strcmp(Keyword, "SUPER_SUPER_GTSP_SETS"))
-            Read_SUPER_SUPER_GTSP_SETS();
-        else if (!strcmp(Keyword, "SUPER_SUPER_GTSP_SET_SECTION"))
-            Read_SUPER_SUPER_GTSP_SET_SECTION();
         else if (!strcmp(Keyword, "TIME_WINDOW_SECTION"))
             Read_TIME_WINDOW_SECTION();
         else if (!strcmp(Keyword, "TYPE"))
             Read_TYPE();
         else if (!strcmp(Keyword, "VEHICLES"))
             Read_VEHICLES();
-        else if (!strcmp(Keyword, "ZONE_NEIGHBOR_SECTION"))
-            Read_ZONE_NEIGHBOR_SECTION();
-        else if (!strcmp(Keyword, "ZONE_PATH_SECTION"))
-            Read_ZONE_PATH_SECTION();
-        else if (!strcmp(Keyword, "ZONE_PRECEDENCE_SECTION"))
-            Read_ZONE_PRECEDENCE_SECTION();
-        else if (!strcmp(Keyword, "SUPER_ZONE_NEIGHBOR_SECTION"))
-            Read_SUPER_ZONE_NEIGHBOR_SECTION();
-        else if (!strcmp(Keyword, "SUPER_ZONE_PATH_SECTION"))
-            Read_SUPER_ZONE_PATH_SECTION();
-        else if (!strcmp(Keyword, "SUPER_ZONE_PRECEDENCE_SECTION"))
-            Read_SUPER_ZONE_PRECEDENCE_SECTION();
-        else if (!strcmp(Keyword, "SUPER_SUPER_ZONE_NEIGHBOR_SECTION"))
-            Read_SUPER_SUPER_ZONE_NEIGHBOR_SECTION();
-        else if (!strcmp(Keyword, "SUPER_SUPER_ZONE_PATH_SECTION"))
-            Read_SUPER_SUPER_ZONE_PATH_SECTION();
-        else if (!strcmp(Keyword, "SUPER_SUPER_ZONE_PRECEDENCE_SECTION"))
-            Read_SUPER_SUPER_ZONE_PRECEDENCE_SECTION();
+        else if (Unsupported(Keyword))
+            eprintf("%s: GTSP sets and zone constraints are not "
+                    "supported", Keyword);
         else
             eprintf("Unknown keyword: %s", Keyword);
     }
@@ -866,237 +848,6 @@ static void Read_PICKUP_AND_DELIVERY_SECTION()
        pairs overwrites every Pickup and Delivery field, and the flag
        must follow. */
     PickupDeliveryUsed = Pairs > 0;
-}
-
-static void Read_GTSP_SETS()
-{
-    char *Token = strtok(0, Delimiters);
-    if (!Token || !sscanf(Token, "%d", &GTSPSets))
-        eprintf("GTSP_SETS: Integer expected");
-}
-
-static void Read_SUPER_GTSP_SETS()
-{
-    char *Token = strtok(0, Delimiters);
-    if (!Token || !sscanf(Token, "%d", &SuperGTSPSets))
-        eprintf("SUPER_GTSP_SETS: Integer expected");
-}
-
-static void Read_SUPER_SUPER_GTSP_SETS()
-{
-    char *Token = strtok(0, Delimiters);
-    if (!Token || !sscanf(Token, "%d", &SuperSuperGTSPSets))
-        eprintf("SUPER_SUPER_GTSP_SETS: Integer expected");
-}
-
-static void Read_GTSP_SET_SECTION()
-{
-    Node *N;
-    Cluster *CL;
-    int Id, n, *List;
-
-    CheckSpecificationPart();
-    if (!FirstNode)
-        CreateNodes();
-    if (GTSPSets <= 0)
-        eprintf("GTSP_SETS not specified or <= 0");
-    List = (int *) malloc((Dimension + 1) * sizeof(int));
-    FirstCluster = LastCluster = 0;
-    for (Id = 1; Id <= GTSPSets; Id++) {
-        CL = (Cluster *) calloc(1, sizeof(Cluster));
-        CL->Id = Id;
-        if (!FirstCluster)
-            FirstCluster = LastCluster = CL;
-        else {
-            LastCluster->Next = CL;
-            LastCluster = CL;
-        }
-        n = 0;
-        while (fscanint(ProblemFile, &List[++n]))
-            if (List[n] == -1) {
-                n--;
-                break;
-            }
-        CL->Size = n;
-        for (int k = 1; k <= n; k++) {
-            N = &NodeSet[List[k]];
-            N->MyCluster = CL;
-            if (!CL->First)
-                CL->First = N;
-            else {
-                Node *Last = CL->First;
-                while (Last->NextInCluster)
-                    Last = Last->NextInCluster;
-                Last->NextInCluster = N;
-            }
-        }
-    }
-    free(List);
-}
-
-static void Read_SUPER_GTSP_SET_SECTION()
-{
-    SuperCluster *SC;
-    int Id, n, *List;
-
-    CheckSpecificationPart();
-    if (SuperGTSPSets <= 0)
-        eprintf("SUPER_GTSP_SETS not specified or <= 0");
-    List = (int *) malloc((GTSPSets + 1) * sizeof(int));
-    FirstSuperCluster = LastSuperCluster = 0;
-    for (Id = 1; Id <= SuperGTSPSets; Id++) {
-        SC = (SuperCluster *) calloc(1, sizeof(SuperCluster));
-        SC->Id = Id;
-        if (!FirstSuperCluster)
-            FirstSuperCluster = LastSuperCluster = SC;
-        else {
-            LastSuperCluster->Next = SC;
-            LastSuperCluster = SC;
-        }
-        n = 0;
-        while (fscanint(ProblemFile, &List[++n]))
-            if (List[n] == -1) {
-                n--;
-                break;
-            }
-        SC->Size = n;
-        Cluster *CL = FirstCluster;
-        for (int k = 1; k <= n; k++) {
-            while (CL && CL->Id != List[k])
-                CL = CL->Next;
-            if (CL) {
-                CL->MySuperCluster = SC;
-                if (!SC->First)
-                    SC->First = CL;
-                else {
-                    Cluster *Last = SC->First;
-                    while (Last->NextInSuperCluster)
-                        Last = Last->NextInSuperCluster;
-                    Last->NextInSuperCluster = CL;
-                }
-            }
-            CL = FirstCluster;
-        }
-    }
-    free(List);
-}
-
-static void Read_SUPER_SUPER_GTSP_SET_SECTION()
-{
-    SuperSuperCluster *SSC;
-    int Id, n, *List;
-
-    CheckSpecificationPart();
-    if (SuperSuperGTSPSets <= 0)
-        eprintf("SUPER_SUPER_GTSP_SETS not specified or <= 0");
-    List = (int *) malloc((SuperGTSPSets + 1) * sizeof(int));
-    FirstSuperSuperCluster = LastSuperSuperCluster = 0;
-    for (Id = 1; Id <= SuperSuperGTSPSets; Id++) {
-        SSC = (SuperSuperCluster *) calloc(1, sizeof(SuperSuperCluster));
-        SSC->Id = Id;
-        if (!FirstSuperSuperCluster)
-            FirstSuperSuperCluster = LastSuperSuperCluster = SSC;
-        else {
-            LastSuperSuperCluster->Next = SSC;
-            LastSuperSuperCluster = SSC;
-        }
-        n = 0;
-        while (fscanint(ProblemFile, &List[++n]))
-            if (List[n] == -1) {
-                n--;
-                break;
-            }
-        SSC->Size = n;
-        SuperCluster *SC = FirstSuperCluster;
-        for (int k = 1; k <= n; k++) {
-            while (SC && SC->Id != List[k])
-                SC = SC->Next;
-            if (SC) {
-                SC->MySuperSuperCluster = SSC;
-                if (!SSC->First)
-                    SSC->First = SC;
-                else {
-                    SuperCluster *Last = SSC->First;
-                    while (Last->NextInSuperSuperCluster)
-                        Last = Last->NextInSuperSuperCluster;
-                    Last->NextInSuperSuperCluster = SC;
-                }
-            }
-            SC = FirstSuperCluster;
-        }
-    }
-    free(List);
-}
-
-static void Read_ZONE_SECTION(ZoneConstraint ** First, char * SectionName)
-{
-    ZoneConstraint *Z;
-    int A, B;
-
-    while (fscanint(ProblemFile, &A) && A != -1) {
-        if (!fscanint(ProblemFile, &B))
-            eprintf("%s: Missing node number", SectionName);
-        Z = (ZoneConstraint *) malloc(sizeof(ZoneConstraint));
-        Z->A = A;
-        Z->B = B;
-        Z->Next = *First;
-        Z->Type = AND;
-        *First = Z;
-    }
-}
-
-static void Read_ZONE_NEIGHBOR_SECTION()
-{
-    Read_ZONE_SECTION(&FirstZoneNeighborConstraint,
-                      "ZONE_NEIGHBOR_SECTION");
-}
-
-static void Read_ZONE_PATH_SECTION()
-{
-    Read_ZONE_SECTION(&FirstZonePathConstraint,
-                      "ZONE_PATH_SECTION");
-}
-
-static void Read_ZONE_PRECEDENCE_SECTION()
-{
-    Read_ZONE_SECTION(&FirstZonePrecedenceConstraint,
-                      "ZONE_PRECEDENCE_SECTION");
-}
-
-static void Read_SUPER_ZONE_NEIGHBOR_SECTION()
-{
-    Read_ZONE_SECTION(&FirstSuperZoneNeighborConstraint,
-                      "SUPER_ZONE_NEIGHBOR_SECTION");
-}
-
-static void Read_SUPER_ZONE_PATH_SECTION()
-{
-    Read_ZONE_SECTION(&FirstSuperZonePathConstraint,
-                      "SUPER_ZONE_PATH_SECTION");
-}
-
-static void Read_SUPER_ZONE_PRECEDENCE_SECTION()
-{
-    Read_ZONE_SECTION(&FirstSuperZonePrecedenceConstraint,
-                      "SUPER_ZONE_PRECEDENCE_SECTION");
-}
-
-static void Read_SUPER_SUPER_ZONE_NEIGHBOR_SECTION()
-{
-    Read_ZONE_SECTION(&FirstSuperSuperZoneNeighborConstraint,
-                      "SUPER_SUPER_ZONE_NEIGHBOR_SECTION");
-}
-
-static void Read_SUPER_SUPER_ZONE_PATH_SECTION()
-{
-    Read_ZONE_SECTION(&FirstSuperSuperZonePathConstraint,
-                      "SUPER_SUPER_ZONE_PATH_SECTION");
-}
-
-static void Read_SUPER_SUPER_ZONE_PRECEDENCE_SECTION()
-{
-    Read_ZONE_SECTION(&FirstSuperSuperZonePrecedenceConstraint,
-                      "SUPER_SUPER_ZONE_PRECEDENCE_SECTION");
 }
 
 /*

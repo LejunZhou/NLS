@@ -117,9 +117,6 @@ struct Node {
                                    this node to the nodes To */
     Candidate *InCandidateSet;  /* In-list: the candidate arcs from the
                                    nodes To to this node */
-    Cluster *MyCluster;         /* Always 0. Read by the CTSP transform
-                                   of ../base/LKHmain.c, which is never
-                                   applied in this core */
 };
 
 /* The Candidate structure is one entry of a candidate list: a candidate

@@ -32,7 +32,9 @@
 static const char ParDelimiters[] = "= \n\t\r\f\v\xef\xbb\xbf";
 static const char ProbDelimiters[] = " :=\n\t\r\f\v\xef\xbb\xbf";
 
-/* Problem file keywords that select the constrained core. */
+/* Problem file keywords that select the constrained core. Its reader
+ * rejects FIXED_EDGES_SECTION and the GTSP and zone entries with a
+ * message; the ATSP core would only call them unknown keywords. */
 static const char *ConstraintKeywords[] = {
     "TIME_WINDOW_SECTION", "PICKUP_AND_DELIVERY_SECTION",
     "CAPACITY", "DEMAND_SECTION", "VEHICLES", "SALESMEN",

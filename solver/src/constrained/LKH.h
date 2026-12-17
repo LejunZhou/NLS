@@ -138,8 +138,6 @@ struct Node {
     unsigned PdSeen; /* Mark used by Penalty in a pickup-delivery
                         problem: the stamp of the route walk that last
                         passed this pickup node */
-    Cluster *MyCluster;
-    Node *NextInCluster;
     /* Route cache of the capacity filter: the place of the node in the
        committed tour (Penalty_BuildRouteCache in Penalty.c). Route r is
        the r-th depot node of the ring, counted from the Depot (route 0),
@@ -169,6 +167,10 @@ struct Candidate {
                    the rank of the entry (0 for the best score) */
 };
 
+/* The cluster and zone structures of LKH-AMZ and the SwapRecord of LKH
+   are the types of variables that ../base/LKH.c defines. This core does
+   not use them: ReadProblem rejects the GTSP and zone sections. */
+
 struct SuperSuperCluster {
     SuperSuperCluster *Next;
     SuperCluster *First;
@@ -194,9 +196,6 @@ struct ZoneConstraint {
     ZoneConstraint *Next;
     int Type;
 };
-
-/* The SwapRecord of LKH is the type of a variable that ../base/LKH.c
-   defines. This core does not use it. */
 
 struct SwapRecord {
     Node *t1, *t2, *t3, *t4;    /* The 4 nodes involved in a 2-opt move */
@@ -247,15 +246,8 @@ extern double Excess;          /* Maximum alpha-value allowed for any
                                   solution tour */
 extern Node *FirstActive, *LastActive; /* First and last node in the list
                                           of "active" nodes */
-extern Cluster *FirstCluster, *LastCluster;
-extern SuperCluster *FirstSuperCluster, *LastSuperCluster;
-extern SuperSuperCluster *FirstSuperSuperCluster, *LastSuperSuperCluster;
 extern Node *FirstNode;        /* First node in the list of nodes */
 extern int CTSPTransform; /* Parameter CTSP_TRANSFORM; without effect */
-extern int GTSPSets;   /* Specifies the number of clusters in a GTSP instance */
-extern int SuperGTSPSets;   /* Specifies the number of super clusters */
-extern int SuperSuperGTSPSets; /* Specifies the number of
-                                  super super clusters */
 extern unsigned Hash;  /* Hash value corresponding to the current tour */
 extern Node **Heap;    /* Heap used for computing minimum spanning trees */
 extern HashTable *HTable;      /* Hash table used for storing tours */
@@ -317,18 +309,6 @@ extern int TraceLevel; /* Specifies the level of detail of the output
                           output. The higher the value is the more
                           information is given */
 extern int Trial;      /* Ordinal number of the current trial */
-
-extern ZoneConstraint *FirstZoneNeighborConstraint;
-extern ZoneConstraint *FirstZonePathConstraint;
-extern ZoneConstraint *FirstZonePrecedenceConstraint;
-
-extern ZoneConstraint *FirstSuperZoneNeighborConstraint;
-extern ZoneConstraint *FirstSuperZonePathConstraint;
-extern ZoneConstraint *FirstSuperZonePrecedenceConstraint;
-
-extern ZoneConstraint *FirstSuperSuperZoneNeighborConstraint;
-extern ZoneConstraint *FirstSuperSuperZonePathConstraint;
-extern ZoneConstraint *FirstSuperSuperZonePrecedenceConstraint;
 
 extern MoveRecord *MoveStack;  /* Stack of the moves executed since the
                                   last StoreTour */

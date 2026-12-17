@@ -149,6 +149,10 @@ NEGATIVE = [
     ("cvrp_negative_demand.vrp", "negative demand"),
     ("cvrp_vehicles_after_matrix.vrp", "VEHICLES must appear before"),
     ("cvrp_fixed_edges.vrp", "fixed edges are not supported"),
+    ("gtsp_sets.atsp", "GTSP_SETS: GTSP sets and zone constraints are not "
+     "supported"),
+    ("zone_path.atsp", "ZONE_PATH_SECTION: GTSP sets and zone constraints "
+     "are not supported"),
     ("pd_both_roles.atsp", "both Pickup and Delivery"),
     ("pd_not_mirrored.atsp", "not mirrored"),
     ("pd_self_pair.atsp", "paired with itself"),

@@ -219,8 +219,10 @@ best tour after a random perturbation.
 - Time windows and service times should be integers; real values are
   truncated step by step. A latest time of exactly 1000000 means "no
   deadline".
-- Fixed edges (`FIXED_EDGES_SECTION`) are not supported; a problem
-  file that has them is rejected.
+- Fixed edges (`FIXED_EDGES_SECTION`), GTSP sets (`GTSP_SETS`,
+  `GTSP_SET_SECTION`) and the zone sections of LKH-AMZ
+  (`ZONE_PATH_SECTION` and the like) are not supported; a problem file
+  that has them is rejected.
 - One run per start of the program (`RUNS = 1`).
 - Very small instances gain little from many trials. A kick changes at
   least 4 and at most n/2 arcs of the tour, so with fewer than 8 nodes
