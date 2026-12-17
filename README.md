@@ -147,6 +147,10 @@ The run ends with a result line like that of step 2; on this small
 instance it finds the optimal cost again (`Cost = 564_564`).
 `python -m nls_guidance.export --help` lists the options of the export
 command; new models are trained with `python -m nls_guidance.train`.
+The random part of the model input is drawn on the CPU even when the
+model runs on a GPU, so with the same seed a CPU and a GPU export give
+the same heatmap up to rounding (the last written digits may differ;
+the candidate lists of the solver are practically always the same).
 
 ### 4. Run the tests
 

@@ -7,14 +7,17 @@ pretrained model of that class (or the given checkpoint) is run once, and the
 scores are written to ``DIR/<name>.heat``, the file the solver reads as
 ``HEATMAP_FILE``.
 
-Three things besides the problem and the checkpoint shape the numbers in a
-heatmap, and all three are under the control of the caller:
+Two things besides the problem and the checkpoint shape the numbers in a
+heatmap, and both are under the control of the caller:
 
     batch   the network normalizes with the statistics of the batch, so an
             instance gets different scores alone and in a batch;
-    seed    the node input contains random noise;
-    device  the noise generators of CPU and GPU differ, and so does the
-            rounding of the arithmetic.
+    seed    the node input contains random noise.
+
+The noise is drawn on the CPU even when the model runs on a GPU, so CPU and
+GPU get the same input. Their arithmetic rounds differently, which can change
+the last written digits of a score but leaves the order of the scores, and
+with it the candidate lists of the solver, the same in almost every row.
 
 Any choice gives a valid heatmap. Repeat the choice to get the same file again.
 """
@@ -91,10 +94,8 @@ class HeatmapExporter:
                 True: the generator is seeded before every pass, with
                 ``seed + k`` for pass k = 0, 1, 2, ...
 
-    Seeding uses ``torch.manual_seed`` and therefore sets the global generators
-    of PyTorch. Models are built when first needed; on the CPU, building one
-    draws its (discarded) initial weights from the same generator as the
-    noise.
+    The noise comes from a CPU generator of the exporter's own, whatever the
+    device: the global generators of PyTorch are neither used nor changed.
     """
 
     def __init__(self, checkpoint: Optional[PathLike] = None,
@@ -106,7 +107,7 @@ class HeatmapExporter:
         self.reseed = reseed
         self.passes = 0
         self._models: Dict[Path, Tuple[GuidanceModel, CheckpointInfo]] = {}
-        torch.manual_seed(seed)
+        self.generator = torch.Generator().manual_seed(seed)
 
     def model_for(self, problem_class: str) -> GuidanceModel:
         """The model used for a problem class (loaded on first use)."""
@@ -137,9 +138,9 @@ class HeatmapExporter:
         if batch[0].node.shape[1] > 0:
             node = torch.from_numpy(np.stack([x.node for x in batch])).to(self.device)
         if self.reseed:
-            torch.manual_seed(self.seed + self.passes)
+            self.generator.manual_seed(self.seed + self.passes)
         self.passes += 1
-        logits = model(edge, node)
+        logits = model(edge, node, self.generator)
         return list(scores_from_logits(logits).cpu().numpy())
 
     def __call__(self, problems: Sequence[Problem]) -> List[np.ndarray]:
@@ -211,8 +212,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                "PICKUP_AND_DELIVERY_SECTION (pdtsp). A heatmap has one row and "
                "one column per node of the search: the nodes of the problem "
                "file followed by one depot copy per additional vehicle. The "
-               "scores depend on the batch, the seed and the device; any "
-               "choice gives a valid heatmap.")
+               "scores depend on the batch and the seed; any choice gives a "
+               "valid heatmap. CPU and GPU get the same random input.")
     parser.add_argument(
         "problems", nargs="+", metavar="PROBLEM",
         help="a problem file, or a folder: all files in it that end in "

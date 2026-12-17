@@ -206,9 +206,11 @@ class GuidanceModel(nn.Module):
     every forward pass. The noise gives every node an identity; without it,
     nodes with equal features would be indistinguishable.
 
-    The noise comes from the global generator of PyTorch on the device of the
-    input, in training and in inference. Call ``torch.manual_seed`` before a
-    forward pass to make the pass repeatable.
+    By default the noise comes from the global generator of PyTorch on the
+    device of the input (training does this). A ``torch.Generator`` passed
+    to ``forward`` draws it instead, on the generator's device; the export
+    passes a CPU generator, so that the noise is the same whether the model
+    runs on the CPU or on a GPU.
     """
 
     def __init__(self, config: ModelConfig = ModelConfig()) -> None:
@@ -217,12 +219,15 @@ class GuidanceModel(nn.Module):
         self.gcn = GatedGCN(config)
 
     def forward(self, edge_features: Tensor,
-                node_features: Optional[Tensor] = None) -> Tensor:
+                node_features: Optional[Tensor] = None,
+                generator: Optional[torch.Generator] = None) -> Tensor:
         """Compute one logit per arc.
 
         edge_features  (B, N, N, C) float32, or (B, N, N) when C = 1.
                        Entry [b, i, j] describes arc i -> j.
         node_features  (B, N, A) float32, or None when A = 0.
+        generator      source of the noise, or None for the global
+                       generator of the input's device.
 
         Returns (B, N, N) float32 logits. The diagonal has no meaning.
         """
@@ -238,8 +243,10 @@ class GuidanceModel(nn.Module):
             raise ValueError(
                 f"{given} node features do not fit into a node input of "
                 f"{self.config.node_dim} entries")
+        device = edge_features.device if generator is None else generator.device
         node_input = torch.randn((batch, n, self.config.node_dim - given),
-                                 dtype=torch.float32, device=edge_features.device)
+                                 generator=generator, dtype=torch.float32,
+                                 device=device).to(edge_features.device)
         if node_features is not None:
             node_input = torch.cat([node_input, node_features], dim=2)
         return self.gcn(edge_features, node_input)
